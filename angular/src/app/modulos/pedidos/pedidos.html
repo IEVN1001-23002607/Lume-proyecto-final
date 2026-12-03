@@ -1,0 +1,742 @@
+
+<!-- ====================================== -->
+<!-- LUMÉ - VENTAS Y PEDIDOS -->
+<!-- ====================================== -->
+
+<div class="space-y-6">
+
+  <!-- ENCABEZADO -->
+
+  <header>
+    <h1 class="font-serif text-3xl text-[#3B2A1E]">
+      Ventas y pedidos
+    </h1>
+
+    <p class="mt-2 text-sm text-[#806D5E]">
+      Consulta pedidos, verifica pagos simulados
+      y administra su preparación, envío y entrega.
+    </p>
+  </header>
+
+  <!-- ====================================== -->
+  <!-- TARJETAS DE RESUMEN -->
+  <!-- ====================================== -->
+
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+    <div
+      class="rounded-2xl border border-[#E3D8C5]
+             bg-white p-5 shadow-sm">
+
+      <p class="text-xs text-[#806D5E]">
+        Total de pedidos
+      </p>
+
+      <p class="mt-2 font-serif text-3xl text-[#3B2A1E]">
+        {{ totalPedidos }}
+      </p>
+
+    </div>
+
+    <div
+      class="rounded-2xl border border-[#E3D8C5]
+             bg-white p-5 shadow-sm">
+
+      <p class="text-xs text-[#806D5E]">
+        Pendientes de pago
+      </p>
+
+      <p class="mt-2 font-serif text-3xl text-[#956A43]">
+        {{ pedidosPendientes }}
+      </p>
+
+    </div>
+
+    <div
+      class="rounded-2xl border border-[#E3D8C5]
+             bg-white p-5 shadow-sm">
+
+      <p class="text-xs text-[#806D5E]">
+        En proceso
+      </p>
+
+      <p class="mt-2 font-serif text-3xl text-[#4F7088]">
+        {{ pedidosEnProceso }}
+      </p>
+
+    </div>
+
+    <div
+      class="rounded-2xl border border-[#E3D8C5]
+             bg-white p-5 shadow-sm">
+
+      <p class="text-xs text-[#806D5E]">
+        Entregados
+      </p>
+
+      <p class="mt-2 font-serif text-3xl text-[#61754F]">
+        {{ pedidosEntregados }}
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- ====================================== -->
+  <!-- LISTADO DE PEDIDOS -->
+  <!-- ====================================== -->
+
+  <section
+    class="rounded-2xl border border-[#E3D8C5]
+           bg-white p-5 shadow-sm sm:p-6">
+
+    <div
+      class="mb-6 flex flex-wrap
+             items-start justify-between gap-4">
+
+      <div>
+        <h2 class="font-serif text-2xl text-[#3B2A1E]">
+          Administración de pedidos
+        </h2>
+
+        <p class="mt-2 text-sm text-[#806D5E]">
+          Selecciona un pedido para consultar sus detalles
+          y actualizar su estado.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        (click)="cargarPedidos()"
+        [disabled]="cargando || guardando"
+        class="rounded-xl border border-[#E3D8C5]
+               bg-white px-5 py-2.5 text-sm
+               font-medium text-[#3B2A1E]
+               hover:bg-[#F9F8F3]
+               disabled:opacity-50">
+
+        {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+      </button>
+
+    </div>
+
+    <!-- MENSAJES -->
+
+    <div
+      *ngIf="mensaje"
+      role="status"
+      class="mb-5 rounded-xl border border-[#DCE7D5]
+             bg-[#F0F4E9] p-4 text-sm text-[#61754F]">
+      {{ mensaje }}
+    </div>
+
+    <div
+      *ngIf="error"
+      role="alert"
+      class="mb-5 rounded-xl border border-red-200
+             bg-red-50 p-4 text-sm text-red-700">
+      {{ error }}
+    </div>
+
+    <!-- BUSCADOR Y FILTRO -->
+
+    <div class="mb-5 grid gap-4 md:grid-cols-2">
+
+      <div>
+        <label
+          for="buscar-pedido"
+          class="mb-2 block text-sm font-medium
+                 text-[#3B2A1E]">
+          Buscar pedido
+        </label>
+
+        <input
+          id="buscar-pedido"
+          type="search"
+          placeholder="Folio, cliente o ID..."
+          [(ngModel)]="busqueda"
+          (ngModelChange)="actualizarFiltros()"
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 bg-white px-4 py-3 text-sm
+                 text-[#3B2A1E] outline-none
+                 focus:border-[#C79679]
+                 focus:ring-2 focus:ring-[#EDE3D3]">
+      </div>
+
+      <div>
+        <label
+          for="filtrar-estado"
+          class="mb-2 block text-sm font-medium
+                 text-[#3B2A1E]">
+          Estado del pedido
+        </label>
+
+        <select
+          id="filtrar-estado"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="actualizarFiltros()"
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 bg-white px-4 py-3 text-sm
+                 text-[#3B2A1E]">
+
+          <option
+            *ngFor="let estado of filtrosEstado"
+            [value]="estado">
+            {{ estado }}
+          </option>
+
+        </select>
+      </div>
+
+    </div>
+
+    <!-- REGISTROS POR PÁGINA -->
+
+    <div
+      class="mb-5 flex flex-wrap
+             items-center justify-between gap-3">
+
+      <div class="flex items-center gap-3 text-sm text-[#806D5E]">
+
+        <label for="limite-pedidos">
+          Mostrar
+        </label>
+
+        <select
+          id="limite-pedidos"
+          [ngModel]="registrosPorPagina"
+          (ngModelChange)="cambiarLimite(+$event)"
+          class="rounded-lg border border-[#E3D8C5]
+                 bg-white px-3 py-2 text-[#3B2A1E]">
+
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+
+        </select>
+
+        <span>registros</span>
+
+      </div>
+
+      <button
+        *ngIf="busqueda || filtroEstado !== 'Todos'"
+        type="button"
+        (click)="limpiarFiltros()"
+        class="text-sm font-medium text-[#806D5E]
+               underline hover:text-[#3B2A1E]">
+        Limpiar filtros
+      </button>
+
+    </div>
+
+    <!-- CARGANDO -->
+
+    <div
+      *ngIf="cargando"
+      class="py-12 text-center text-sm text-[#806D5E]">
+      Cargando pedidos...
+    </div>
+
+    <!-- TABLA -->
+
+    <div *ngIf="!cargando" class="overflow-x-auto">
+
+      <table
+        class="w-full min-w-[850px]
+               border-collapse text-left text-sm">
+
+        <thead class="bg-[#F7F3EE] text-[#765B49]">
+          <tr>
+            <th class="px-4 py-4 font-semibold">Folio</th>
+            <th class="px-4 py-4 font-semibold">Cliente</th>
+            <th class="px-4 py-4 font-semibold">Fecha</th>
+            <th class="px-4 py-4 font-semibold">Total</th>
+            <th class="px-4 py-4 font-semibold">Pago</th>
+            <th class="px-4 py-4 font-semibold">Pedido</th>
+            <th class="px-4 py-4 font-semibold text-right">
+              Acciones
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let pedido of pedidosPaginados"
+            class="border-b border-[#EEE6DC]
+                   transition hover:bg-[#FCFAF7]">
+
+            <td class="px-4 py-4 font-semibold text-[#3B2A1E]">
+              {{ pedido.numero_pedido }}
+            </td>
+
+            <td class="px-4 py-4 text-[#3B2A1E]">
+              {{ pedido.cliente || '—' }}
+            </td>
+
+            <td class="px-4 py-4 text-[#806D5E]">
+              {{
+                pedido.fecha_creacion
+                  ? (pedido.fecha_creacion | date:'dd/MM/yyyy')
+                  : '—'
+              }}
+            </td>
+
+            <td class="px-4 py-4 font-medium text-[#3B2A1E]">
+              {{ pedido.total | currency:'MXN' }}
+            </td>
+
+            <td class="px-4 py-4">
+              <span
+                class="inline-flex rounded-full
+                       px-3 py-1 text-xs font-medium"
+                [ngClass]="claseEstado(pedido.estado_pago)">
+                {{ pedido.estado_pago }}
+              </span>
+            </td>
+
+            <td class="px-4 py-4">
+              <span
+                class="inline-flex rounded-full
+                       px-3 py-1 text-xs font-medium"
+                [ngClass]="claseEstado(pedido.estado_pedido)">
+                {{ pedido.estado_pedido }}
+              </span>
+            </td>
+
+            <td class="px-4 py-4 text-right">
+              <button
+                type="button"
+                (click)="abrirPedido(pedido)"
+                class="rounded-lg border border-[#E3D8C5]
+                       px-4 py-2 text-xs font-medium
+                       text-[#3B2A1E]
+                       hover:bg-[#EDE3D3]">
+                Ver / Gestionar
+              </button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="pedidosPaginados.length === 0">
+            <td
+              colspan="7"
+              class="px-4 py-12 text-center text-[#806D5E]">
+              No se encontraron pedidos.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- PAGINACIÓN -->
+
+    <div
+      *ngIf="!cargando && pedidosFiltrados.length > 0"
+      class="mt-6 flex flex-wrap items-center
+             justify-between gap-4 border-t
+             border-[#EEE6DC] pt-5">
+
+      <p class="text-xs text-[#806D5E]">
+        Mostrando {{ registroInicio }} a {{ registroFin }}
+        de {{ pedidosFiltrados.length }} pedidos
+      </p>
+
+      <div class="flex items-center gap-3">
+
+        <button
+          type="button"
+          (click)="paginaAnterior()"
+          [disabled]="paginaVisible === 1"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-4 py-2 text-sm text-[#3B2A1E]
+                 disabled:opacity-40">
+          Anterior
+        </button>
+
+        <span class="text-sm text-[#3B2A1E]">
+          {{ paginaVisible }} / {{ totalPaginas }}
+        </span>
+
+        <button
+          type="button"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaVisible >= totalPaginas"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-4 py-2 text-sm text-[#3B2A1E]
+                 disabled:opacity-40">
+          Siguiente
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ====================================== -->
+  <!-- MODAL DE GESTIÓN -->
+  <!-- ====================================== -->
+
+  <div
+    *ngIf="pedidoSeleccionado as pedido"
+    class="fixed inset-0 z-50 flex items-center
+           justify-center bg-black/50 p-4"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-pedido"
+      class="max-h-[90vh] w-full max-w-2xl
+             overflow-y-auto rounded-2xl
+             bg-white shadow-2xl"
+      (click)="$event.stopPropagation()">
+
+      <!-- ENCABEZADO DEL MODAL -->
+
+      <div
+        class="sticky top-0 z-10 flex items-start
+               justify-between gap-4 border-b
+               border-[#EEE6DC] bg-white p-6">
+
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#806D5E]">
+            Gestión de pedido
+          </p>
+
+          <h2
+            id="titulo-modal-pedido"
+            class="mt-1 font-serif text-2xl text-[#3B2A1E]">
+            {{ pedido.numero_pedido }}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar modal"
+          class="rounded-lg px-3 py-1
+                 text-2xl text-[#806D5E]
+                 hover:bg-[#F9F8F3]">
+          ×
+        </button>
+
+      </div>
+
+      <!-- CONTENIDO -->
+
+      <div class="space-y-6 p-6">
+
+        <!-- INFORMACIÓN GENERAL -->
+
+        <div class="rounded-xl bg-[#F9F8F3] p-5">
+
+          <h3 class="mb-4 font-serif text-xl text-[#3B2A1E]">
+            Información del pedido
+          </h3>
+
+          <div class="grid gap-4 text-sm sm:grid-cols-2">
+
+            <div>
+              <p class="text-[#806D5E]">Cliente</p>
+              <p class="mt-1 font-medium text-[#3B2A1E]">
+                {{ pedido.cliente || '—' }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-[#806D5E]">Fecha</p>
+              <p class="mt-1 font-medium text-[#3B2A1E]">
+                {{
+                  pedido.fecha_creacion
+                    ? (pedido.fecha_creacion | date:'dd/MM/yyyy')
+                    : '—'
+                }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-[#806D5E]">Estado del pedido</p>
+              <span
+                class="mt-1 inline-flex rounded-full
+                       px-3 py-1 text-xs font-medium"
+                [ngClass]="claseEstado(pedido.estado_pedido)">
+                {{ pedido.estado_pedido }}
+              </span>
+            </div>
+
+            <div>
+              <p class="text-[#806D5E]">Estado del pago</p>
+              <span
+                class="mt-1 inline-flex rounded-full
+                       px-3 py-1 text-xs font-medium"
+                [ngClass]="claseEstado(pedido.estado_pago)">
+                {{ pedido.estado_pago }}
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- PRODUCTOS DEL PEDIDO -->
+        <section class="rounded-xl border border-[#E3D8C5] p-5">
+          <h3 class="mb-4 font-serif text-xl text-[#3B2A1E]">Productos del pedido</h3>
+          <p *ngIf="cargandoDetalles" class="text-sm text-[#806D5E]">Cargando productos...</p>
+          <div *ngIf="errorDetalles" class="text-sm text-red-700" role="alert">
+            {{ errorDetalles }}
+            <button type="button" (click)="cargarDetalles(pedido.idpedido)" class="ml-2 underline">Reintentar</button>
+          </div>
+          <p *ngIf="!cargandoDetalles && !errorDetalles && !detallesPedido.length" class="text-sm text-[#806D5E]">No hay productos registrados en este pedido.</p>
+          <div *ngFor="let item of detallesPedido" class="flex flex-wrap items-center gap-4 border-b border-[#EEE6DC] py-4">
+            <img [src]="obtenerImagen(item)" (error)="imagenNoDisponible($event)" [alt]="item.producto || 'Producto'" class="h-16 w-16 rounded-lg object-cover bg-[#F9F8F3]">
+            <div class="min-w-0 flex-1">
+              <p class="font-medium text-[#3B2A1E]">{{ item.producto || ('Producto #' + item.producto_id) }}</p>
+              <p class="text-xs text-[#806D5E]">{{ item.presentacion }}</p>
+              <p class="mt-1 text-sm text-[#806D5E]">{{ item.cantidad }} × {{ item.precio_unitario | currency:'MXN' }}</p>
+            </div>
+            <p class="font-semibold text-[#3B2A1E]">{{ item.subtotal | currency:'MXN' }}</p>
+          </div>
+          <div *ngIf="detallesPedido.length" class="mt-4 flex justify-between text-sm text-[#3B2A1E]">
+            <span>Total de unidades</span><strong>{{ totalUnidades }}</strong>
+          </div>
+        </section>
+
+        <!-- RESUMEN FINANCIERO -->
+
+        <div class="rounded-xl border border-[#E3D8C5] p-5">
+
+          <h3 class="mb-4 font-serif text-xl text-[#3B2A1E]">
+            Resumen de compra
+          </h3>
+
+          <div class="space-y-3 text-sm">
+
+            <div class="flex justify-between gap-4">
+              <span class="text-[#806D5E]">Subtotal</span>
+              <span class="text-[#3B2A1E]">
+                {{ pedido.subtotal | currency:'MXN' }}
+              </span>
+            </div>
+
+            <div class="flex justify-between gap-4">
+              <span class="text-[#806D5E]">Envío</span>
+              <span class="text-[#3B2A1E]">
+                {{ pedido.costo_envio | currency:'MXN' }}
+              </span>
+            </div>
+
+            <div
+              class="flex justify-between gap-4
+                     border-t border-[#EEE6DC] pt-3">
+
+              <span class="font-semibold text-[#3B2A1E]">
+                Total
+              </span>
+
+              <span class="font-semibold text-[#3B2A1E]">
+                {{ pedido.total | currency:'MXN' }}
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- CAMBIO DE ESTADO -->
+
+        <div>
+
+          <h3 class="font-serif text-xl text-[#3B2A1E]">
+            Actualizar estado
+          </h3>
+
+          <p class="mt-2 text-sm text-[#806D5E]">
+            Selecciona la siguiente etapa del pedido.
+          </p>
+
+          <div *ngIf="opcionesEstado.length > 0" class="mt-4">
+
+            <label
+              for="nuevo-estado"
+              class="mb-2 block text-sm font-medium text-[#3B2A1E]">
+              Nuevo estado
+            </label>
+
+            <select
+              id="nuevo-estado"
+              [(ngModel)]="nuevoEstado"
+              (ngModelChange)="cambiarEstado()"
+              [disabled]="guardando"
+              class="w-full rounded-xl border
+                     border-[#E3D8C5] bg-[#F9F8F3]
+                     px-4 py-3 text-sm text-[#3B2A1E]">
+
+              <option value="">
+                Selecciona un estado
+              </option>
+
+              <option
+                *ngFor="let estado of opcionesEstado"
+                [value]="estado">
+                {{ estado }}
+              </option>
+
+            </select>
+
+          </div>
+
+          <div
+            *ngIf="opcionesEstado.length === 0"
+            class="mt-4 rounded-xl bg-[#F9F8F3]
+                   p-4 text-sm text-[#806D5E]">
+            Este pedido no tiene cambios de estado disponibles.
+          </div>
+
+          <!-- CONFIRMACIÓN DE PAGO -->
+
+          <label
+            *ngIf="necesitaConfirmarPago"
+            class="mt-4 flex items-start gap-3
+                   rounded-xl border border-[#E3D8C5]
+                   bg-[#EDE3D3] p-4 text-sm text-[#3B2A1E]">
+
+            <input
+              type="checkbox"
+              [(ngModel)]="confirmarPagoSimulado"
+              [disabled]="guardando"
+              class="mt-1 h-4 w-4 accent-[#3B2A1E]">
+
+            <span>
+              Confirmo que recibí el pago simulado
+              correspondiente a este pedido.
+            </span>
+
+          </label>
+
+          <!-- AVISO DE INVENTARIO -->
+
+          <div
+            *ngIf="nuevoEstado"
+            class="mt-4 rounded-xl border
+                   border-[#E3D8C5] bg-[#F9F8F3]
+                   p-4 text-sm text-[#806D5E]">
+
+            <p class="font-semibold text-[#3B2A1E]">
+              Impacto en inventario
+            </p>
+
+            <p class="mt-2">
+              {{ avisoInventario }}
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- ERROR DEL MODAL -->
+
+        <div
+          *ngIf="errorModal"
+          role="alert"
+          class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+          {{ errorModal }}
+        </div>
+
+        <!-- CONFIRMACIÓN FINAL -->
+
+        <div
+          *ngIf="mostrarConfirmacion"
+          class="rounded-xl border border-[#DDA583]
+                 bg-[#F9F3EB] p-5">
+
+          <h4 class="font-semibold text-[#3B2A1E]">
+            ¿Confirmar cambio de estado?
+          </h4>
+
+          <p class="mt-2 text-sm text-[#806D5E]">
+            El pedido {{ pedido.numero_pedido }}
+            cambiará a "{{ nuevoEstado }}".
+          </p>
+
+          <p class="mt-2 text-sm text-[#806D5E]">
+            {{ avisoInventario }}
+          </p>
+
+          <div class="mt-4 flex flex-wrap gap-3">
+
+            <button
+              type="button"
+              (click)="guardarEstado()"
+              [disabled]="guardando"
+              class="rounded-xl bg-[#3B2A1E]
+                     px-5 py-2.5 text-sm
+                     font-medium text-white
+                     disabled:opacity-50">
+
+              {{ guardando ? 'Guardando...' : 'Sí, confirmar' }}
+
+            </button>
+
+            <button
+              type="button"
+              (click)="mostrarConfirmacion = false"
+              [disabled]="guardando"
+              class="rounded-xl border border-[#E3D8C5]
+                     px-5 py-2.5 text-sm text-[#3B2A1E]">
+              Volver
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- PIE DEL MODAL -->
+
+      <div
+        *ngIf="!mostrarConfirmacion"
+        class="sticky bottom-0 flex flex-wrap
+               justify-end gap-3 border-t
+               border-[#EEE6DC] bg-white p-5">
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          class="rounded-xl border border-[#E3D8C5]
+                 px-5 py-3 text-sm text-[#3B2A1E]">
+          Cerrar
+        </button>
+
+        <button
+          type="button"
+          (click)="solicitarConfirmacion()"
+          [disabled]="
+            !nuevoEstado ||
+            guardando ||
+            (necesitaConfirmarPago && !confirmarPagoSimulado)
+          "
+          class="rounded-xl bg-[#3B2A1E]
+                 px-6 py-3 text-sm font-medium
+                 text-white hover:bg-[#5B4230]
+                 disabled:cursor-not-allowed
+                 disabled:opacity-40">
+          Guardar cambio
+        </button>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

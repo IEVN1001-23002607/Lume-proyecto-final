@@ -1,0 +1,825 @@
+
+<div class="space-y-8 pb-6 text-lume-cafe">
+
+  <!-- ICONOS REUTILIZABLES -->
+
+  <ng-template #icono let-nombre>
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="h-6 w-6"
+      aria-hidden="true">
+
+      <g [ngSwitch]="nombre">
+
+        <g *ngSwitchCase="'compra'">
+          <path d="M3 7h18l-2 14H5L3 7Z"/>
+          <path d="M8 9V6a4 4 0 0 1 8 0v3"/>
+        </g>
+
+        <g *ngSwitchCase="'produccion'">
+          <path d="M3 21V10l6 3V7l6 3V3h6v18H3Z"/>
+          <path d="M7 17h2m3 0h2m3 0h2"/>
+        </g>
+
+        <g *ngSwitchCase="'calidad'">
+          <rect x="5" y="5" width="14" height="16" rx="2"/>
+          <rect x="9" y="2" width="6" height="5" rx="1"/>
+          <path d="m9 14 2 2 4-5"/>
+        </g>
+
+        <g *ngSwitchCase="'pedidos'">
+          <path d="M3 3h2l3 12h11l2-9H6"/>
+          <circle cx="9" cy="20" r="1"/>
+          <circle cx="18" cy="20" r="1"/>
+        </g>
+
+        <g *ngSwitchCase="'producto'">
+          <rect x="6" y="9" width="12" height="12" rx="2"/>
+          <path d="M12 9V7m0 0c-4-2 0-5 0-5s4 3 0 5Z"/>
+        </g>
+
+        <g *ngSwitchCase="'inventario'">
+          <path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z"/>
+          <path d="m3 8 9 5 9-5M12 13v8M7.5 5.5l9 5"/>
+        </g>
+
+        <g *ngSwitchCase="'alerta'">
+          <path d="m12 3 10 18H2L12 3Z"/>
+          <path d="M12 9v4m0 4h.01"/>
+        </g>
+
+        <g *ngSwitchDefault>
+          <path d="M3 3v18h18M8 16v-4m5 4V7m5 9V4"/>
+        </g>
+
+      </g>
+
+    </svg>
+
+  </ng-template>
+
+  <!-- BIENVENIDA -->
+
+  <section
+    class="relative overflow-hidden rounded-3xl
+           border border-lume-borde
+           bg-lume-arena p-6 sm:p-8 xl:p-10">
+
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -right-16
+             -top-20 h-72 w-72 rounded-full
+             border-[40px] border-lume-durazno/20">
+    </div>
+
+    <div class="relative flex flex-wrap
+                items-center justify-between gap-6">
+
+      <div>
+
+        <p
+          class="mb-3 text-xs font-semibold
+                 uppercase tracking-[0.2em]
+                 text-lume-secundario">
+          LUMÉ · Centro de operaciones
+        </p>
+
+        <h1
+          class="font-lume-titulo text-3xl
+                 sm:text-4xl xl:text-5xl">
+
+          {{ saludo }}
+
+        </h1>
+
+        <p
+          class="mt-3 max-w-xl text-sm
+                 leading-relaxed text-lume-secundario
+                 sm:text-base">
+
+          Organiza las actividades de tu negocio,
+          consulta tus pendientes y administra
+          cada etapa desde un solo lugar.
+
+        </p>
+
+        <p
+          class="mt-4 text-xs capitalize
+                 text-lume-secundario">
+
+          {{ fechaActual | date:'EEEE, d MMMM yyyy' }}
+
+        </p>
+
+      </div>
+
+      <a
+        routerLink="/dashboard"
+        class="inline-flex items-center gap-3
+               rounded-xl border border-lume-input
+               bg-lume-fondo px-5 py-3 text-sm
+               font-medium transition
+               hover:bg-lume-durazno">
+
+        <ng-container
+          *ngTemplateOutlet="icono;
+            context: { $implicit: 'dashboard' }">
+        </ng-container>
+
+        Consultar dashboard
+
+        <span aria-hidden="true">↗</span>
+
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- ESTADO DE ACTUALIZACIÓN -->
+
+  <div class="flex flex-wrap items-center
+              justify-between gap-3">
+
+    <div
+      class="flex items-center gap-2 text-xs
+             text-lume-secundario">
+
+      <span
+        class="h-2 w-2 rounded-full"
+        [ngClass]="error
+          ? 'bg-red-500'
+          : ultimaActualizacion
+            ? 'bg-green-600'
+            : 'bg-amber-500'">
+      </span>
+
+      <span *ngIf="cargando">
+        Actualizando información...
+      </span>
+
+      <span *ngIf="!cargando && ultimaActualizacion && !error">
+
+        Última actualización:
+        {{ ultimaActualizacion | date:'HH:mm:ss' }}
+
+      </span>
+
+      <span *ngIf="!cargando && error">
+        Información pendiente de actualizar
+      </span>
+
+    </div>
+
+    <button
+      type="button"
+      (click)="cargarDatos()"
+      [disabled]="cargando"
+      class="inline-flex items-center gap-2
+             rounded-lg border border-lume-input
+             px-4 py-2 text-xs font-medium
+             transition hover:bg-lume-arena
+             disabled:opacity-50">
+
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        class="h-4 w-4"
+        [class.animate-spin]="cargando">
+
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"/>
+
+      </svg>
+
+      Actualizar
+
+    </button>
+
+  </div>
+
+  <!-- ERROR GENERAL -->
+
+  <div
+    *ngIf="error"
+    role="alert"
+    class="rounded-xl border border-red-200
+           bg-red-50 p-4 text-sm text-red-700">
+
+    {{ error }}
+
+    <p *ngIf="ultimaActualizacion" class="mt-2 text-xs">
+      Se muestran los últimos datos consultados.
+    </p>
+
+  </div>
+
+  <!-- RESUMEN OPERATIVO -->
+
+  <section class="space-y-4">
+
+    <div>
+
+      <h2 class="font-lume-titulo text-2xl">
+        Estado del negocio
+      </h2>
+
+      <p class="mt-1 text-sm text-lume-secundario">
+        Consulta las actividades y existencias actuales.
+      </p>
+
+    </div>
+
+    <div
+      class="grid grid-cols-1 gap-4
+             sm:grid-cols-2 xl:grid-cols-4">
+
+      <a
+        *ngFor="let indicador of indicadores"
+        [routerLink]="indicador.ruta"
+        class="group rounded-2xl border
+               border-lume-borde bg-white p-5
+               transition-all duration-200
+               hover:-translate-y-1
+               hover:border-lume-durazno
+               hover:shadow-md">
+
+        <div class="flex items-start
+                    justify-between gap-3">
+
+          <div
+            class="flex h-11 w-11 items-center
+                   justify-center rounded-xl
+                   bg-lume-arena text-lume-cafe">
+
+            <ng-container
+              *ngTemplateOutlet="icono;
+                context: { $implicit: indicador.icono }">
+            </ng-container>
+
+          </div>
+
+          <span
+            class="text-lume-secundario
+                   transition group-hover:translate-x-1">
+            ↗
+          </span>
+
+        </div>
+
+        <p class="mt-5 text-sm text-lume-secundario">
+          {{ indicador.titulo }}
+        </p>
+
+        <p class="mt-2 font-lume-titulo text-4xl">
+
+          {{
+            ultimaActualizacion
+              ? (indicador.valor | number:'1.0-0')
+              : '—'
+          }}
+
+        </p>
+
+        <p class="mt-3 text-xs text-lume-secundario">
+          {{ indicador.descripcion }}
+        </p>
+
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- ACCIONES RÁPIDAS -->
+
+  <section class="space-y-4">
+
+    <div>
+
+      <h2 class="font-lume-titulo text-2xl">
+        ¿Qué necesitas hacer hoy?
+      </h2>
+
+      <p class="mt-1 text-sm text-lume-secundario">
+        Accede directamente a las actividades principales.
+      </p>
+
+    </div>
+
+    <div
+      class="grid grid-cols-1 gap-4
+             sm:grid-cols-2 xl:grid-cols-3">
+
+      <a
+        *ngFor="let accion of accionesRapidas"
+        [routerLink]="accion.ruta"
+        class="group flex flex-col rounded-2xl
+               border border-lume-borde
+               bg-white p-5 sm:p-6
+               transition-all duration-200
+               hover:-translate-y-1
+               hover:border-lume-durazno
+               hover:shadow-md">
+
+        <div class="flex items-center
+                    justify-between gap-3">
+
+          <div
+            class="flex h-12 w-12 items-center
+                   justify-center rounded-xl
+                   bg-lume-arena
+                   transition group-hover:bg-lume-durazno">
+
+            <ng-container
+              *ngTemplateOutlet="icono;
+                context: { $implicit: accion.icono }">
+            </ng-container>
+
+          </div>
+
+          <span
+            class="text-[10px] font-semibold
+                   uppercase tracking-wider
+                   text-lume-secundario">
+
+            {{ accion.categoria }}
+
+          </span>
+
+        </div>
+
+        <h3
+          class="mt-5 font-lume-titulo text-xl">
+
+          {{ accion.titulo }}
+
+        </h3>
+
+        <p
+          class="mt-2 flex-1 text-sm
+                 leading-relaxed text-lume-secundario">
+
+          {{ accion.descripcion }}
+
+        </p>
+
+        <div
+          class="mt-5 flex items-center
+                 justify-between border-t
+                 border-lume-borde pt-4 text-sm
+                 font-medium">
+
+          <span>Ir al módulo</span>
+
+          <span
+            aria-hidden="true"
+            class="transition group-hover:translate-x-1">
+            →
+          </span>
+
+        </div>
+
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- ACTIVIDADES PENDIENTES -->
+
+  <section
+    class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+
+    <!-- REQUIERE ATENCIÓN -->
+
+    <article
+      class="rounded-2xl border border-lume-borde
+             bg-white p-5 sm:p-6">
+
+      <div class="mb-5">
+
+        <h2 class="font-lume-titulo text-2xl">
+          Requiere tu atención
+        </h2>
+
+        <p class="mt-1 text-sm text-lume-secundario">
+          Atiende las necesidades de tu negocio.
+        </p>
+
+      </div>
+
+      <div class="space-y-3">
+
+        <!-- MATERIALES AGOTADOS -->
+
+        <a
+          routerLink="/inventario-mp"
+          class="flex items-center gap-4 rounded-xl
+                 border border-lume-borde p-4
+                 transition hover:bg-lume-arena">
+
+          <div
+            class="flex h-11 w-11 shrink-0
+                   items-center justify-center
+                   rounded-xl bg-red-50 text-red-700">
+
+            <ng-container
+              *ngTemplateOutlet="icono;
+                context: { $implicit: 'alerta' }">
+            </ng-container>
+
+          </div>
+
+          <div class="min-w-0 flex-1">
+
+            <p class="text-sm font-semibold">
+              Materiales agotados
+            </p>
+
+            <p class="mt-1 text-xs text-lume-secundario">
+              {{
+                ultimaActualizacion
+                  ? materialesAgotados
+                  : '—'
+              }}
+              alertas sin existencias
+            </p>
+
+          </div>
+
+          <span aria-hidden="true">›</span>
+
+        </a>
+
+        <!-- STOCK BAJO -->
+
+        <a
+          routerLink="/compras"
+          class="flex items-center gap-4 rounded-xl
+                 border border-lume-borde p-4
+                 transition hover:bg-lume-arena">
+
+          <div
+            class="flex h-11 w-11 shrink-0
+                   items-center justify-center
+                   rounded-xl bg-amber-50
+                   text-amber-700">
+
+            <ng-container
+              *ngTemplateOutlet="icono;
+                context: { $implicit: 'compra' }">
+            </ng-container>
+
+          </div>
+
+          <div class="min-w-0 flex-1">
+
+            <p class="text-sm font-semibold">
+              Reabastecer materiales
+            </p>
+
+            <p class="mt-1 text-xs text-lume-secundario">
+              {{
+                ultimaActualizacion
+                  ? materialesStockBajo
+                  : '—'
+              }}
+              alertas de stock bajo
+            </p>
+
+          </div>
+
+          <span aria-hidden="true">›</span>
+
+        </a>
+
+        <!-- PEDIDOS -->
+
+        <a
+          routerLink="/pedidos"
+          class="flex items-center gap-4 rounded-xl
+                 border border-lume-borde p-4
+                 transition hover:bg-lume-arena">
+
+          <div
+            class="flex h-11 w-11 shrink-0
+                   items-center justify-center
+                   rounded-xl bg-lume-arena">
+
+            <ng-container
+              *ngTemplateOutlet="icono;
+                context: { $implicit: 'pedidos' }">
+            </ng-container>
+
+          </div>
+
+          <div class="min-w-0 flex-1">
+
+            <p class="text-sm font-semibold">
+              Pedidos por atender
+            </p>
+
+            <p class="mt-1 text-xs text-lume-secundario">
+              {{
+                ultimaActualizacion
+                  ? metricas.pedidos_pendientes
+                  : '—'
+              }}
+              pedidos pendientes
+            </p>
+
+          </div>
+
+          <span aria-hidden="true">›</span>
+
+        </a>
+
+      </div>
+
+    </article>
+
+    <!-- ESTADO DE PRODUCCIÓN -->
+
+    <article
+      class="rounded-2xl border border-lume-borde
+             bg-white p-5 sm:p-6">
+
+      <div class="mb-5 flex items-start
+                  justify-between gap-3">
+
+        <div>
+
+          <h2 class="font-lume-titulo text-2xl">
+            Seguimiento de producción
+          </h2>
+
+          <p class="mt-1 text-sm text-lume-secundario">
+            Consulta los lotes en cada etapa.
+          </p>
+
+        </div>
+
+        <a
+          routerLink="/produccion"
+          class="shrink-0 text-xs font-semibold
+                 hover:underline">
+
+          Ver producción ↗
+
+        </a>
+
+      </div>
+
+      <div
+        *ngIf="!produccion.length"
+        class="rounded-xl bg-lume-arena
+               p-6 text-center text-sm
+               text-lume-secundario">
+
+        {{
+          !ultimaActualizacion
+            ? 'Información pendiente de consultar.'
+            : 'No hay lotes de producción registrados.'
+        }}
+
+      </div>
+
+      <div class="space-y-3">
+
+        <a
+          *ngFor="let etapa of produccion"
+          routerLink="/produccion"
+          class="flex items-center justify-between
+                 gap-4 rounded-xl bg-lume-fondo
+                 p-4 transition hover:bg-lume-arena">
+
+          <div class="flex items-center gap-3">
+
+            <span
+              class="h-2.5 w-2.5 shrink-0
+                     rounded-full bg-lume-durazno">
+            </span>
+
+            <span class="text-sm font-medium">
+              {{ etapa.estatus }}
+            </span>
+
+          </div>
+
+          <span class="font-lume-titulo text-xl">
+            {{ etapa.total_lotes }}
+          </span>
+
+        </a>
+
+      </div>
+
+    </article>
+
+  </section>
+
+  <!-- ALERTAS DE INVENTARIO -->
+
+  <section
+    class="overflow-hidden rounded-2xl
+           border border-lume-borde bg-white">
+
+    <header
+      class="flex flex-wrap items-center
+             justify-between gap-4 p-5 sm:p-6">
+
+      <div>
+
+        <h2 class="font-lume-titulo text-2xl">
+          Materiales que necesitan atención
+        </h2>
+
+        <p class="mt-1 text-sm text-lume-secundario">
+          Hasta 10 alertas prioritarias de inventario.
+        </p>
+
+      </div>
+
+      <a
+        routerLink="/inventario-mp"
+        class="rounded-xl border border-lume-input
+               px-4 py-2 text-sm transition
+               hover:bg-lume-arena">
+
+        Ver inventario →
+
+      </a>
+
+    </header>
+
+    <div
+      *ngIf="!alertas.length"
+      class="border-t border-lume-borde
+             p-8 text-center">
+
+      <p
+        class="text-sm font-medium"
+        [class.text-green-700]="ultimaActualizacion && !error">
+
+        {{
+          !ultimaActualizacion || error
+            ? 'No hay información actualizada.'
+            : 'No hay alertas de materiales.'
+        }}
+
+      </p>
+
+    </div>
+
+    <div
+      *ngIf="alertas.length"
+      class="overflow-x-auto">
+
+      <table class="w-full min-w-[600px] text-left text-sm">
+
+        <thead class="bg-lume-arena">
+
+          <tr>
+
+            <th class="px-6 py-4 font-medium">
+              Material
+            </th>
+
+            <th class="px-6 py-4 font-medium">
+              Existencia
+            </th>
+
+            <th class="px-6 py-4 font-medium">
+              Stock mínimo
+            </th>
+
+            <th class="px-6 py-4 font-medium">
+              Estado
+            </th>
+
+            <th class="px-6 py-4 font-medium">
+              Acción
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let material of alertas"
+            class="border-t border-lume-borde
+                   transition hover:bg-lume-fondo">
+
+            <td class="px-6 py-4 font-medium">
+              {{ material.nombre }}
+            </td>
+
+            <td class="px-6 py-4">
+              {{ material.existencia | number:'1.0-3' }}
+              {{ material.unidad }}
+            </td>
+
+            <td class="px-6 py-4">
+              {{ material.stock_minimo | number:'1.0-3' }}
+              {{ material.unidad }}
+            </td>
+
+            <td class="px-6 py-4">
+
+              <span
+                class="inline-flex rounded-full
+                       px-3 py-1 text-xs font-medium"
+                [ngClass]="material.existencia <= 0
+                  ? 'bg-red-50 text-red-700'
+                  : 'bg-amber-50 text-amber-700'">
+
+                {{
+                  material.existencia <= 0
+                    ? 'Agotado'
+                    : 'Stock bajo'
+                }}
+
+              </span>
+
+            </td>
+
+            <td class="px-6 py-4">
+
+              <a
+                routerLink="/compras"
+                class="rounded-lg border
+                       border-lume-input px-3 py-2
+                       text-xs transition
+                       hover:bg-lume-arena">
+
+                Reabastecer
+
+              </a>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- ACCESO AL DASHBOARD -->
+
+  <section
+    class="flex flex-wrap items-center
+           justify-between gap-5 rounded-2xl
+           bg-lume-cafe p-6 text-lume-fondo
+           sm:p-8">
+
+    <div>
+
+      <p
+        class="text-xs uppercase
+               tracking-[0.2em] opacity-70">
+        Análisis del negocio
+      </p>
+
+      <h2 class="mt-2 font-lume-titulo text-2xl">
+        Conoce el rendimiento de LUMÉ
+      </h2>
+
+      <p class="mt-2 max-w-xl text-sm opacity-80">
+        Consulta tus ventas, costos, gastos,
+        rentabilidad e indicadores empresariales.
+      </p>
+
+    </div>
+
+    <a
+      routerLink="/dashboard"
+      class="rounded-xl bg-lume-fondo
+             px-5 py-3 text-sm font-semibold
+             text-lume-cafe transition
+             hover:bg-lume-durazno">
+
+      Abrir dashboard →
+
+    </a>
+
+  </section>
+
+</div>

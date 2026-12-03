@@ -1,0 +1,934 @@
+
+<div class="space-y-6 text-[#3B2A1E]">
+
+  <!-- ENCABEZADO -->
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#B9876D]">
+        LUMÉ · Gestión operativa
+      </p>
+
+      <h1 class="mt-2 font-serif text-3xl">
+        Calidad y empaquetado
+      </h1>
+
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#806D5E]">
+        Inspecciona las velas fabricadas, identifica defectos,
+        registra el empaquetado y libera únicamente las
+        unidades aprobadas al inventario terminado.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="cargarDatos()"
+      [disabled]="cargando"
+      class="rounded-xl border border-[#E3D8C5] bg-white px-5 py-3 text-sm hover:bg-[#F9F8F3] disabled:opacity-50">
+      {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+    </button>
+  </header>
+
+  <!-- INDICADORES -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm">
+      <p class="text-sm text-[#806D5E]">
+        Inspecciones registradas
+      </p>
+      <p class="mt-3 font-serif text-3xl">
+        {{ totalInspecciones }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        Evaluaciones de calidad
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm">
+      <p class="text-sm text-[#806D5E]">
+        Velas aprobadas
+      </p>
+      <p class="mt-3 font-serif text-3xl text-[#61754F]">
+        {{ totalAprobadas }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        {{ porcentajeAprobacion | number:'1.0-1' }}% de aprobación
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm">
+      <p class="text-sm text-[#806D5E]">
+        Velas rechazadas
+      </p>
+      <p class="mt-3 font-serif text-3xl text-[#B9876D]">
+        {{ totalRechazadas }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        Unidades que no pasan calidad
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm">
+      <p class="text-sm text-[#806D5E]">
+        Velas empaquetadas
+      </p>
+      <p class="mt-3 font-serif text-3xl">
+        {{ totalEmpaquetadas }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        Unidades listas para inventario
+      </p>
+    </article>
+
+  </div>
+
+  <!-- MENSAJES -->
+  <div
+    *ngIf="mensaje"
+    role="status"
+    class="flex items-start justify-between gap-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+
+    <span>{{ mensaje }}</span>
+
+    <button
+      type="button"
+      (click)="mensaje = ''"
+      class="font-medium underline">
+      Cerrar
+    </button>
+  </div>
+
+  <div
+    *ngIf="error"
+    role="alert"
+    class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+    {{ error }}
+  </div>
+
+  <!-- ACCIÓN PRINCIPAL -->
+  <section class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm sm:p-6">
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+
+      <div>
+        <h2 class="font-serif text-xl">
+          Control de calidad
+        </h2>
+
+        <p class="mt-2 max-w-xl text-sm text-[#806D5E]">
+          Evalúa los lotes que terminaron su curado
+          y registra los resultados de cada inspección.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        (click)="abrirInspeccion()"
+        class="rounded-xl bg-[#3B2A1E] px-5 py-3 text-sm font-medium text-white hover:bg-[#604735]">
+        + Nueva inspección
+      </button>
+
+    </div>
+  </section>
+
+  <!-- TABLAS -->
+  <section class="overflow-hidden rounded-2xl border border-[#E3D8C5] bg-white shadow-sm">
+
+    <div class="border-b border-[#EEE6DC] p-5 sm:p-6">
+
+      <h2 class="font-serif text-2xl">
+        Seguimiento de calidad
+      </h2>
+
+      <p class="mt-2 text-sm text-[#806D5E]">
+        Consulta inspecciones, defectos detectados
+        y empaquetados registrados.
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+
+        <button
+          type="button"
+          (click)="cambiarPestana('inspecciones')"
+          [ngClass]="pestana === 'inspecciones'
+            ? 'bg-[#3B2A1E] text-white'
+            : 'bg-[#F9F8F3] text-[#806D5E]'"
+          class="rounded-xl px-5 py-2.5 text-sm font-medium">
+          Inspecciones ({{ inspecciones.length }})
+        </button>
+
+        <button
+          type="button"
+          (click)="cambiarPestana('defectos')"
+          [ngClass]="pestana === 'defectos'
+            ? 'bg-[#3B2A1E] text-white'
+            : 'bg-[#F9F8F3] text-[#806D5E]'"
+          class="rounded-xl px-5 py-2.5 text-sm font-medium">
+          Defectos ({{ defectos.length }})
+        </button>
+
+        <button
+          type="button"
+          (click)="cambiarPestana('empaquetados')"
+          [ngClass]="pestana === 'empaquetados'
+            ? 'bg-[#3B2A1E] text-white'
+            : 'bg-[#F9F8F3] text-[#806D5E]'"
+          class="rounded-xl px-5 py-2.5 text-sm font-medium">
+          Empaquetados ({{ empaquetados.length }})
+        </button>
+
+      </div>
+    </div>
+
+    <!-- BÚSQUEDA -->
+    <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+
+      <input
+        type="search"
+        [ngModel]="busqueda"
+        (ngModelChange)="cambiarBusqueda($event)"
+        placeholder="Buscar por lote, defecto o estado..."
+        aria-label="Buscar registros de calidad"
+        class="w-full max-w-md rounded-xl border border-[#E3D8C5] bg-white px-4 py-3 text-sm outline-none focus:border-[#B9876D]">
+
+      <select
+        [(ngModel)]="limite"
+        (ngModelChange)="pagina = 1"
+        aria-label="Registros por página"
+        class="rounded-xl border border-[#E3D8C5] bg-white px-4 py-3 text-sm">
+
+        <option [ngValue]="5">5 por página</option>
+        <option [ngValue]="8">8 por página</option>
+        <option [ngValue]="15">15 por página</option>
+        <option [ngValue]="30">30 por página</option>
+
+      </select>
+    </div>
+
+    <!-- INSPECCIONES -->
+    <div
+      *ngIf="pestana === 'inspecciones'"
+      class="overflow-x-auto">
+
+      <table class="w-full min-w-[950px] text-left text-sm">
+
+        <thead class="bg-[#F9F8F3] text-xs uppercase text-[#806D5E]">
+          <tr>
+            <th class="p-4">Inspección</th>
+            <th class="p-4">Lote</th>
+            <th class="p-4 text-center">Fabricadas</th>
+            <th class="p-4 text-center">Aprobadas</th>
+            <th class="p-4 text-center">Rechazadas</th>
+            <th class="p-4">Estado</th>
+            <th class="p-4 text-right">Acción</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let inspeccion of inspeccionesPaginadas"
+            class="border-t border-[#EEE6DC] hover:bg-[#FCFAF7]">
+
+            <td class="p-4 font-medium">
+              #{{ inspeccion.idinspeccion ?? inspeccion.id }}
+            </td>
+
+            <td class="p-4">
+              {{ inspeccion.codigo_lote ?? inspeccion.numero_lote ?? '—' }}
+            </td>
+
+            <td class="p-4 text-center">
+              {{ inspeccion.cantidad_fabricada ?? '—' }}
+            </td>
+
+            <td class="p-4 text-center font-medium text-green-700">
+              {{ inspeccion.cantidad_aprobada ?? 0 }}
+            </td>
+
+            <td class="p-4 text-center font-medium text-red-700">
+              {{ inspeccion.cantidad_rechazada ?? 0 }}
+            </td>
+
+            <td class="p-4">
+              <span
+                [ngClass]="estadoClase(inspeccion.estatus_lote ?? inspeccion.etapa ?? '')"
+                class="rounded-full px-3 py-1 text-xs font-medium">
+                {{ inspeccion.estatus_lote ?? inspeccion.etapa ?? 'Registrada' }}
+              </span>
+            </td>
+
+            <td class="p-4 text-right">
+
+              <button
+                *ngIf="puedeLiberar(inspeccion)"
+                type="button"
+                (click)="abrirLiberar(inspeccion)"
+                class="rounded-lg bg-[#61754F] px-4 py-2 text-xs font-medium text-white hover:bg-[#4C603B]">
+                Empaquetar y liberar
+              </button>
+
+              <span
+                *ngIf="!puedeLiberar(inspeccion)"
+                class="text-xs text-[#806D5E]">
+                Sin acciones
+              </span>
+
+            </td>
+          </tr>
+
+          <tr *ngIf="!cargando && inspeccionesPaginadas.length === 0">
+            <td colspan="7" class="p-10 text-center text-[#806D5E]">
+              No se encontraron inspecciones.
+            </td>
+          </tr>
+
+          <tr *ngIf="cargando">
+            <td colspan="7" class="p-10 text-center text-[#806D5E]">
+              Cargando inspecciones...
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- DEFECTOS -->
+    <div
+      *ngIf="pestana === 'defectos'"
+      class="overflow-x-auto">
+
+      <table class="w-full min-w-[600px] text-left text-sm">
+
+        <thead class="bg-[#F9F8F3] text-xs uppercase text-[#806D5E]">
+          <tr>
+            <th class="p-4">Lote</th>
+            <th class="p-4">Tipo de defecto</th>
+            <th class="p-4 text-center">Cantidad rechazada</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let defecto of defectosPaginados"
+            class="border-t border-[#EEE6DC] hover:bg-[#FCFAF7]">
+
+            <td class="p-4 font-medium">
+              {{ defecto.codigo_lote ?? '—' }}
+            </td>
+
+            <td class="p-4">
+              {{ defecto.tipo_defecto ?? '—' }}
+            </td>
+
+            <td class="p-4 text-center font-medium text-red-700">
+              {{ defecto.cantidad ?? 0 }}
+            </td>
+
+          </tr>
+
+          <tr *ngIf="!cargando && defectosPaginados.length === 0">
+            <td colspan="3" class="p-10 text-center text-[#806D5E]">
+              No se encontraron defectos registrados.
+            </td>
+          </tr>
+
+          <tr *ngIf="cargando">
+            <td colspan="3" class="p-10 text-center text-[#806D5E]">
+              Cargando defectos...
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- EMPAQUETADOS -->
+    <div
+      *ngIf="pestana === 'empaquetados'"
+      class="overflow-x-auto">
+
+      <table class="w-full min-w-[750px] text-left text-sm">
+
+        <thead class="bg-[#F9F8F3] text-xs uppercase text-[#806D5E]">
+          <tr>
+            <th class="p-4">Lote</th>
+            <th class="p-4 text-center">Empaquetadas</th>
+            <th class="p-4 text-center">Tiempo (min)</th>
+            <th class="p-4 text-right">Costo</th>
+            <th class="p-4">Liberado</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let empaque of empaquetadosPaginados"
+            class="border-t border-[#EEE6DC] hover:bg-[#FCFAF7]">
+
+            <td class="p-4 font-medium">
+              {{ empaque.codigo_lote ?? '—' }}
+            </td>
+
+            <td class="p-4 text-center">
+              {{ empaque.cantidad_empaquetada ?? 0 }}
+            </td>
+
+            <td class="p-4 text-center">
+              {{ empaque.tiempo_empaque_minutos ?? '—' }}
+            </td>
+
+            <td class="p-4 text-right">
+              {{ (empaque.costo_empaque_total ?? 0)
+                | currency:'MXN':'symbol':'1.2-2' }}
+            </td>
+
+            <td class="p-4">
+              <span
+                [ngClass]="liberacionTexto(empaque.liberado_a_inventario) === 'Sí'
+                  ? 'bg-green-50 text-green-700'
+                  : 'bg-amber-50 text-amber-700'"
+                class="rounded-full px-3 py-1 text-xs font-medium">
+                {{ liberacionTexto(empaque.liberado_a_inventario) }}
+              </span>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="!cargando && empaquetadosPaginados.length === 0">
+            <td colspan="5" class="p-10 text-center text-[#806D5E]">
+              No se encontraron empaquetados.
+            </td>
+          </tr>
+
+          <tr *ngIf="cargando">
+            <td colspan="5" class="p-10 text-center text-[#806D5E]">
+              Cargando empaquetados...
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEE6DC] p-5">
+
+      <p class="text-xs text-[#806D5E]">
+        Mostrando {{ inicio }}–{{ fin }}
+        de {{ totalFiltrados }} registros
+      </p>
+
+      <div class="flex items-center gap-3">
+
+        <button
+          type="button"
+          (click)="anterior()"
+          [disabled]="paginaActual === 1"
+          class="rounded-lg border border-[#E3D8C5] px-4 py-2 text-sm disabled:opacity-40">
+          Anterior
+        </button>
+
+        <span class="text-sm">
+          {{ paginaActual }} / {{ totalPaginas }}
+        </span>
+
+        <button
+          type="button"
+          (click)="siguiente()"
+          [disabled]="paginaActual >= totalPaginas"
+          class="rounded-lg border border-[#E3D8C5] px-4 py-2 text-sm disabled:opacity-40">
+          Siguiente
+        </button>
+
+      </div>
+    </div>
+
+  </section>
+
+  <!-- =====================================
+       MODAL: REGISTRAR INSPECCIÓN
+       ===================================== -->
+
+  <div
+    *ngIf="modal === 'inspeccion'"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-3 backdrop-blur-sm"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-inspeccion"
+      (click)="$event.stopPropagation()"
+      class="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-[#FFFCF8] shadow-2xl">
+
+      <header class="flex items-start justify-between border-b border-[#E9DFD3] p-5">
+
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Inspección
+          </p>
+
+          <h2
+            id="titulo-inspeccion"
+            class="mt-2 font-serif text-2xl">
+            Registrar inspección de calidad
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar modal"
+          class="text-2xl text-[#765B49]">
+          ×
+        </button>
+
+      </header>
+
+      <form
+        #formInspeccion="ngForm"
+        (ngSubmit)="registrarInspeccion()"
+        class="min-h-0 space-y-5 overflow-y-auto p-5 sm:p-6">
+
+        <p class="text-sm text-[#806D5E]">
+          Selecciona un lote pendiente de calidad y
+          registra los resultados de la evaluación.
+        </p>
+
+        <div
+          *ngIf="errorModal"
+          role="alert"
+          class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {{ errorModal }}
+        </div>
+
+        <p
+          *ngIf="cargandoLotes"
+          class="text-sm text-[#806D5E]">
+          Cargando lotes disponibles...
+        </p>
+
+        <!-- LOTE -->
+        <label class="block text-sm font-medium">
+          Lote pendiente de calidad *
+
+          <select
+            name="orden_id"
+            required
+            [(ngModel)]="nuevaInspeccion.orden_id"
+            (ngModelChange)="cambiarLote()"
+            [disabled]="cargandoLotes"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+
+            <option [ngValue]="null">
+              Selecciona un lote
+            </option>
+
+            <option
+              *ngFor="let lote of lotesPendientes"
+              [ngValue]="idLote(lote)">
+              {{ lote.numero_lote ?? lote.codigo_lote }}
+              · {{ lote.producto ?? 'Vela LUMÉ' }}
+            </option>
+
+          </select>
+        </label>
+
+        <!-- INFORMACIÓN DEL LOTE -->
+        <div
+          *ngIf="loteSeleccionado"
+          class="rounded-xl bg-[#F4EEE6] p-4 text-sm">
+
+          <div class="flex justify-between gap-3">
+            <span class="text-[#806D5E]">
+              Lote seleccionado
+            </span>
+
+            <strong>
+              {{ loteSeleccionado.numero_lote ?? loteSeleccionado.codigo_lote }}
+            </strong>
+          </div>
+
+          <div class="mt-3 flex justify-between gap-3">
+            <span class="text-[#806D5E]">
+              Velas fabricadas
+            </span>
+
+            <strong>
+              {{ cantidadFabricadaSeleccionada }}
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- INSPECTOR -->
+        <label class="block text-sm font-medium">
+          ID del inspector *
+
+          <input
+            name="inspector_id"
+            type="number"
+            min="1"
+            step="1"
+            required
+            [(ngModel)]="nuevaInspeccion.inspector_id"
+            placeholder="ID del usuario responsable"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+        </label>
+
+        <!-- EVALUACIONES -->
+        <div class="rounded-xl border border-[#E3D8C5] bg-white p-5">
+
+          <h3 class="font-serif text-lg">
+            Lista de verificación
+          </h3>
+
+          <p class="mt-1 text-xs text-[#806D5E]">
+            Indica si el lote cumple cada criterio.
+          </p>
+
+          <div class="mt-5 space-y-5">
+
+            <label class="block text-sm font-medium">
+              Aspecto visual correcto *
+
+              <select
+                name="aspecto_visual"
+                required
+                [(ngModel)]="nuevaInspeccion.aspecto_visual"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+
+                <option [ngValue]="null">
+                  Selecciona una respuesta
+                </option>
+                <option [ngValue]="1">Sí, cumple</option>
+                <option [ngValue]="0">No cumple</option>
+
+              </select>
+            </label>
+
+            <label class="block text-sm font-medium">
+              Seguridad del envase *
+
+              <select
+                name="seguridad_envase"
+                required
+                [(ngModel)]="nuevaInspeccion.seguridad_envase"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+
+                <option [ngValue]="null">
+                  Selecciona una respuesta
+                </option>
+                <option [ngValue]="1">Sí, cumple</option>
+                <option [ngValue]="0">No cumple</option>
+
+              </select>
+            </label>
+
+            <label class="block text-sm font-medium">
+              Combustión correcta *
+
+              <select
+                name="combustion_correcta"
+                required
+                [(ngModel)]="nuevaInspeccion.combustion_correcta"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+
+                <option [ngValue]="null">
+                  Selecciona una respuesta
+                </option>
+                <option [ngValue]="1">Sí, cumple</option>
+                <option [ngValue]="0">No cumple</option>
+
+              </select>
+            </label>
+
+          </div>
+        </div>
+
+        <!-- CANTIDADES -->
+        <div class="grid gap-4 sm:grid-cols-2">
+
+          <label class="block text-sm font-medium">
+            Velas aprobadas *
+
+            <input
+              name="cantidad_aprobada"
+              type="number"
+              min="0"
+              step="1"
+              required
+              [(ngModel)]="nuevaInspeccion.cantidad_aprobada"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+          </label>
+
+          <label class="block text-sm font-medium">
+            Velas rechazadas *
+
+            <input
+              name="cantidad_rechazada"
+              type="number"
+              min="0"
+              step="1"
+              required
+              [(ngModel)]="nuevaInspeccion.cantidad_rechazada"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+          </label>
+
+        </div>
+
+        <!-- VALIDACIÓN VISUAL -->
+        <div
+          *ngIf="loteSeleccionado"
+          [ngClass]="cantidadesCorrectas
+            ? 'border-green-200 bg-green-50 text-green-800'
+            : 'border-amber-200 bg-amber-50 text-amber-800'"
+          class="rounded-xl border p-4 text-sm">
+
+          <div class="flex justify-between gap-3">
+            <span>Total revisado</span>
+            <strong>
+              {{ totalRevisado }} /
+              {{ cantidadFabricadaSeleccionada }}
+            </strong>
+          </div>
+
+          <p class="mt-2 text-xs">
+            {{ cantidadesCorrectas
+              ? 'Las cantidades coinciden con la producción.'
+              : 'La suma de aprobadas y rechazadas debe coincidir con las velas fabricadas.' }}
+          </p>
+        </div>
+
+        <!-- RECHAZOS -->
+        <label
+          *ngIf="nuevaInspeccion.cantidad_rechazada > 0"
+          class="block text-sm font-medium">
+
+          Motivo del rechazo *
+
+          <input
+            name="motivo_rechazo"
+            type="text"
+            required
+            [(ngModel)]="nuevaInspeccion.motivo_rechazo"
+            placeholder="Ej. Grietas en la cera, envase dañado"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+        </label>
+
+        <!-- OBSERVACIONES -->
+        <label class="block text-sm font-medium">
+          Observaciones
+
+          <textarea
+            name="observaciones"
+            rows="3"
+            [(ngModel)]="nuevaInspeccion.observaciones"
+            placeholder="Anotaciones adicionales de la inspección"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+          </textarea>
+        </label>
+
+        <div class="rounded-xl bg-[#F4EEE6] p-4 text-xs leading-relaxed text-[#806D5E]">
+          Registrar la inspección no incorpora las velas
+          al inventario terminado. Primero debes realizar
+          el empaquetado y la liberación.
+        </div>
+
+        <!-- BOTONES -->
+        <div class="flex justify-end gap-3 border-t border-[#E9DFD3] pt-5">
+
+          <button
+            type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando || cargandoLotes || formInspeccion.invalid || !puedeGuardarInspeccion"
+            class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm font-medium text-white disabled:opacity-40">
+            {{ guardando ? 'Guardando...' : 'Registrar inspección' }}
+          </button>
+
+        </div>
+
+      </form>
+    </section>
+  </div>
+
+  <!-- =====================================
+       MODAL: EMPAQUETAR Y LIBERAR
+       ===================================== -->
+
+  <div
+    *ngIf="modal === 'liberar' && inspeccionSeleccionada"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-3 backdrop-blur-sm"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-liberar"
+      (click)="$event.stopPropagation()"
+      class="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-[#FFFCF8] shadow-2xl">
+
+      <header class="flex items-start justify-between border-b border-[#E9DFD3] p-5">
+
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Empaquetado
+          </p>
+
+          <h2
+            id="titulo-liberar"
+            class="mt-2 font-serif text-2xl">
+            Empaquetar y liberar
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar modal"
+          class="text-2xl text-[#765B49]">
+          ×
+        </button>
+
+      </header>
+
+      <form
+        #formEmpaque="ngForm"
+        (ngSubmit)="liberarInspeccion()"
+        class="min-h-0 space-y-5 overflow-y-auto p-5">
+
+        <p class="text-sm text-[#806D5E]">
+          Registra el empaquetado de las velas aprobadas
+          y confirma su liberación al inventario.
+        </p>
+
+        <!-- RESUMEN -->
+        <div class="space-y-3 rounded-xl bg-[#F4EEE6] p-4 text-sm">
+
+          <div class="flex justify-between gap-3">
+            <span class="text-[#806D5E]">Lote</span>
+            <strong>
+              {{ inspeccionSeleccionada.codigo_lote
+                ?? inspeccionSeleccionada.numero_lote
+                ?? '—' }}
+            </strong>
+          </div>
+
+          <div class="flex justify-between gap-3">
+            <span class="text-[#806D5E]">Inspección</span>
+            <strong>
+              #{{ inspeccionSeleccionada.idinspeccion
+                ?? inspeccionSeleccionada.id }}
+            </strong>
+          </div>
+
+          <div class="flex justify-between gap-3">
+            <span class="text-[#806D5E]">Velas aprobadas</span>
+            <strong class="text-green-700">
+              {{ inspeccionSeleccionada.cantidad_aprobada ?? 0 }}
+            </strong>
+          </div>
+
+          <div class="flex justify-between gap-3">
+            <span class="text-[#806D5E]">Velas rechazadas</span>
+            <strong class="text-red-700">
+              {{ inspeccionSeleccionada.cantidad_rechazada ?? 0 }}
+            </strong>
+          </div>
+
+        </div>
+
+        <div
+          *ngIf="errorModal"
+          role="alert"
+          class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {{ errorModal }}
+        </div>
+
+        <!-- RESPONSABLE -->
+        <label class="block text-sm font-medium">
+          ID del responsable del empaquetado *
+
+          <input
+            name="responsable_id"
+            type="number"
+            min="1"
+            step="1"
+            required
+            [(ngModel)]="nuevoEmpaquetado.responsable_id"
+            placeholder="ID del usuario responsable"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+        </label>
+
+        <!-- TIEMPO -->
+        <label class="block text-sm font-medium">
+          Tiempo de empaquetado (minutos) *
+
+          <input
+            name="tiempo_empaque_minutos"
+            type="number"
+            min="1"
+            step="1"
+            required
+            [(ngModel)]="nuevoEmpaquetado.tiempo_empaque_minutos"
+            placeholder="Ej. 45"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+        </label>
+
+        <!-- COSTO -->
+        <label class="block text-sm font-medium">
+          Costo total del empaquetado (MXN) *
+
+          <input
+            name="costo_empaque_total"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+            [(ngModel)]="nuevoEmpaquetado.costo_empaque_total"
+            placeholder="Ej. 250.00"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal">
+        </label>
+
+        <div class="rounded-xl border border-green-200 bg-green-50 p-4 text-xs leading-relaxed text-green-800">
+          Al confirmar, el backend registrará el empaquetado
+          y liberará las unidades aprobadas al inventario
+          de productos terminados. Las velas rechazadas
+          no se incorporarán.
+        </div>
+
+        <!-- BOTONES -->
+        <div class="flex justify-end gap-3 border-t border-[#E9DFD3] pt-5">
+
+          <button
+            type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando || formEmpaque.invalid"
+            class="rounded-xl bg-[#61754F] px-5 py-3 text-sm font-medium text-white disabled:opacity-40">
+            {{ guardando ? 'Procesando...' : 'Confirmar liberación' }}
+          </button>
+
+        </div>
+
+      </form>
+    </section>
+  </div>
+
+</div>

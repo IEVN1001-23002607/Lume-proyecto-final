@@ -1,0 +1,1212 @@
+<div class="min-h-screen bg-[#F9F8F3] text-[#3B2A1E]">
+
+  <!-- ====================================== -->
+  <!-- BARRA SUPERIOR -->
+  <!-- ====================================== -->
+
+  <div
+    class="bg-[#3B2A1E] px-4 py-2 text-center
+           text-[11px] tracking-[0.18em]
+           text-[#F9F8F3] sm:text-xs"
+  >
+    HECHO ARTESANALMENTE · AROMAS PARA CADA MOMENTO
+  </div>
+
+  <!-- ====================================== -->
+  <!-- NAVBAR -->
+  <!-- ====================================== -->
+
+  <header
+    class="sticky top-0 z-50 border-b border-[#E8DED2]
+           bg-[#F9F8F3]/95 backdrop-blur-xl"
+  >
+
+    <div
+      class="mx-auto flex max-w-7xl flex-wrap
+             items-center justify-between gap-4
+             px-5 py-4 lg:px-10"
+    >
+
+      <!-- LOGOTIPO -->
+      <a
+        routerLink="/tienda"
+        class="font-serif text-3xl tracking-[0.16em]"
+      >
+        LUMÉ
+      </a>
+
+      <!-- NAVEGACIÓN -->
+      <nav
+        aria-label="Navegación principal"
+        class="flex flex-wrap items-center gap-3"
+      >
+
+        <!-- MI CARRITO -->
+        <a
+          routerLink="/carrito"
+          routerLinkActive="bg-[#EDE3D3]"
+          class="inline-flex items-center gap-2
+                 rounded-full border border-[#D8CABC]
+                 px-4 py-2.5 text-sm font-medium
+                 text-[#3B2A1E] transition-all
+                 duration-300 hover:bg-[#EDE3D3]"
+        >
+
+          <span></span>
+
+          <span>Mi carrito</span>
+
+          <span
+            *ngIf="data.cartCount > 0"
+            class="flex h-6 min-w-6 items-center
+                   justify-center rounded-full
+                   bg-[#DDA583] px-1.5
+                   text-xs font-semibold"
+          >
+            {{ data.cartCount }}
+          </span>
+
+        </a>
+
+        <!-- VERIFICANDO SESIÓN -->
+        <span
+          *ngIf="verificandoSesion"
+          class="text-xs text-[#806D5E]"
+        >
+          Verificando sesión...
+        </span>
+
+        <!-- CLIENTE SIN SESIÓN -->
+        <ng-container
+          *ngIf="!verificandoSesion && !sesionIniciada"
+        >
+
+          <a
+            routerLink="/cliente/registro"
+            class="inline-flex items-center justify-center
+                   rounded-full border border-[#3B2A1E]
+                   px-5 py-2.5 text-sm font-medium
+                   text-[#3B2A1E] transition-all
+                   duration-300 hover:bg-[#EDE3D3]"
+          >
+            Crear cuenta
+          </a>
+
+          <a
+            routerLink="/cliente/login"
+            class="inline-flex items-center justify-center
+                   rounded-full bg-[#3B2A1E]
+                   px-5 py-2.5 text-sm font-medium
+                   text-white transition-all duration-300
+                   hover:bg-[#654A38]"
+          >
+            Iniciar sesión
+          </a>
+
+        </ng-container>
+
+        <!-- CLIENTE CON SESIÓN -->
+        <ng-container
+          *ngIf="!verificandoSesion && sesionIniciada"
+        >
+
+          <!-- MIS PEDIDOS -->
+          <a
+            routerLink="/cliente/mis-pedidos"
+            routerLinkActive="bg-[#EDE3D3]"
+            class="inline-flex items-center justify-center
+                   gap-2 rounded-full
+                   border border-[#D8CABC]
+                   px-5 py-2.5 text-sm font-medium
+                   text-[#3B2A1E] transition-all
+                   duration-300 hover:bg-[#EDE3D3]"
+          >
+
+            <span></span>
+            <span>Mis pedidos</span>
+
+          </a>
+
+          <!-- NOMBRE DEL CLIENTE -->
+          <span
+            class="hidden text-sm text-[#806D5E] lg:inline"
+          >
+            Hola, {{ nombreCliente }}
+          </span>
+
+          <!-- CERRAR SESIÓN -->
+          <button
+            type="button"
+            (click)="cerrarSesion()"
+            [disabled]="cerrandoSesion"
+            class="rounded-full bg-[#3B2A1E]
+                   px-5 py-2.5 text-sm font-medium
+                   text-white transition-all duration-300
+                   hover:bg-[#654A38]
+                   disabled:cursor-not-allowed
+                   disabled:opacity-50"
+          >
+            {{ cerrandoSesion ? 'Saliendo...' : 'Salir' }}
+          </button>
+
+        </ng-container>
+
+      </nav>
+
+    </div>
+
+  </header>
+
+  <!-- ====================================== -->
+  <!-- MENSAJE DEL CARRITO -->
+  <!-- ====================================== -->
+
+  <div
+    *ngIf="mensaje"
+    role="status"
+    class="fixed bottom-5 right-5 z-[70]
+           flex max-w-sm items-center gap-4
+           rounded-2xl border border-[#E3D8C5]
+           bg-white p-5 shadow-xl"
+  >
+
+    <p class="flex-1 text-sm">
+      {{ mensaje }}
+    </p>
+
+    <button
+      type="button"
+      (click)="cerrarMensaje()"
+      aria-label="Cerrar mensaje"
+      class="text-xl text-[#806D5E]"
+    >
+      ×
+    </button>
+
+  </div>
+
+  <!-- ====================================== -->
+  <!-- PORTADA -->
+  <!-- ====================================== -->
+
+  <section
+    id="inicio"
+    class="mx-auto grid max-w-7xl items-center
+           gap-8 px-5 py-10
+           lg:grid-cols-2 lg:gap-16
+           lg:px-10 lg:py-20"
+  >
+
+    <!-- TEXTO -->
+    <div class="order-2 space-y-7 lg:order-1">
+
+      <div class="flex items-center gap-3">
+
+        <span
+          class="h-px w-10 bg-[#B9876D]"
+        ></span>
+
+        <p
+          class="text-xs font-medium uppercase
+                 tracking-[0.3em] text-[#B9876D]"
+        >
+          La esencia de sentir
+        </p>
+
+      </div>
+
+      <h1
+        class="font-serif text-5xl leading-[1.12]
+               tracking-tight sm:text-6xl xl:text-7xl"
+      >
+        Enciende la calma.
+
+        <span class="block italic text-[#B9876D]">
+          Vive el momento.
+        </span>
+
+      </h1>
+
+      <p
+        class="max-w-md text-base leading-8 text-[#806D5E]"
+      >
+        Velas aromáticas artesanales que transforman
+        tus espacios en pequeños refugios de paz.
+        Descubre el aroma que conecta contigo.
+      </p>
+
+      <div
+        class="flex flex-wrap gap-6 border-t
+               border-[#E3D8C5] pt-7
+               text-xs text-[#806D5E]"
+      >
+
+        <span>✦ Elaboración artesanal</span>
+
+        <span>✦ Aromas especiales</span>
+
+        <span>✦ Diseño minimalista</span>
+
+      </div>
+
+    </div>
+
+    <!-- IMAGEN -->
+    <div class="relative order-1 lg:order-2">
+
+      <div
+        class="absolute -right-3 -top-3
+               h-40 w-40 rounded-full
+               bg-[#E7D1BE] opacity-60 blur-3xl"
+      ></div>
+
+      <div
+        class="relative overflow-hidden
+               rounded-[2rem] bg-[#EDE3D3]"
+      >
+
+        <img
+          src="/imagenes/productos/vainilla&ambar.jpeg"
+          alt="Vela Vainilla y Ámbar LUMÉ"
+          class="h-[390px] w-full object-cover
+                 sm:h-[530px] lg:h-[620px]"
+        >
+
+        <div
+          class="absolute inset-0 bg-gradient-to-t
+                 from-[#3B2A1E]/40
+                 via-transparent to-transparent"
+        ></div>
+
+        <div
+          class="absolute bottom-6 left-6 right-6
+                 flex items-end justify-between
+                 gap-3 text-white"
+        >
+
+          <div>
+
+            <p
+              class="text-xs uppercase tracking-[0.2em]"
+            >
+              Aroma destacado
+            </p>
+
+            <p class="mt-2 font-serif text-3xl">
+              Vainilla &amp; Ámbar
+            </p>
+
+          </div>
+
+          <a
+            href="#coleccion"
+            class="flex h-11 w-11 items-center
+                   justify-center rounded-full
+                   border border-white/60
+                   bg-white/20 text-xl
+                   backdrop-blur-sm transition
+                   hover:bg-white
+                   hover:text-[#3B2A1E]"
+          >
+            ↗
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ====================================== -->
+  <!-- VALORES DE MARCA -->
+  <!-- ====================================== -->
+
+  <section
+    class="border-y border-[#E3D8C5] bg-[#EDE3D3]/40"
+  >
+
+    <div
+      class="mx-auto grid max-w-7xl gap-8
+             px-5 py-9 text-center
+             md:grid-cols-3 lg:px-10"
+    >
+
+      <div>
+
+        <div class="mb-3 text-2xl text-[#B9876D]">
+          ✦
+        </div>
+
+        <h3 class="font-serif text-xl">
+          Hechas con intención
+        </h3>
+
+        <p class="mt-2 text-sm text-[#806D5E]">
+          Cada detalle importa.
+        </p>
+
+      </div>
+
+      <div>
+
+        <div class="mb-3 text-2xl text-[#B9876D]">
+          ♡
+        </div>
+
+        <h3 class="font-serif text-xl">
+          Momentos de bienestar
+        </h3>
+
+        <p class="mt-2 text-sm text-[#806D5E]">
+          Un espacio para reconectar contigo.
+        </p>
+
+      </div>
+
+      <div>
+
+        <div class="mb-3 text-2xl text-[#B9876D]">
+          ✧
+        </div>
+
+        <h3 class="font-serif text-xl">
+          Aromas memorables
+        </h3>
+
+        <p class="mt-2 text-sm text-[#806D5E]">
+          Fragancias para cada emoción.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ====================================== -->
+  <!-- COLECCIÓN -->
+  <!-- ====================================== -->
+
+  <section
+    id="coleccion"
+    class="mx-auto max-w-7xl scroll-mt-28
+           px-5 py-20 lg:px-10"
+  >
+
+    <!-- ENCABEZADO -->
+    <div
+      class="mb-12 flex flex-wrap
+             items-end justify-between gap-5"
+    >
+
+      <div>
+
+        <p
+          class="text-xs uppercase
+                 tracking-[0.3em] text-[#B9876D]"
+        >
+          Descubre tu favorito
+        </p>
+
+        <h2
+          class="mt-3 font-serif text-4xl sm:text-5xl"
+        >
+          Nuestra colección
+        </h2>
+
+        <p
+          class="mt-4 max-w-xl text-sm
+                 leading-7 text-[#806D5E]"
+        >
+          Desde notas florales y frescas hasta
+          aromas cálidos y envolventes.
+          Encuentra tu próximo ritual.
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        (click)="cargarProductos()"
+        [disabled]="cargandoProductos"
+        class="rounded-full border border-[#D8CABC]
+               px-5 py-2.5 text-sm
+               transition hover:bg-[#EDE3D3]
+               disabled:opacity-50"
+      >
+        {{
+          cargandoProductos
+            ? 'Actualizando...'
+            : '↻ Actualizar catálogo'
+        }}
+      </button>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- CARGANDO PRODUCTOS -->
+    <!-- ====================================== -->
+
+    <div
+      *ngIf="cargandoProductos"
+      class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+    >
+
+      <div
+        *ngFor="let item of [1,2,3]"
+        class="animate-pulse overflow-hidden
+               rounded-2xl bg-white"
+      >
+
+        <div class="aspect-square bg-[#EDE3D3]"></div>
+
+        <div class="space-y-3 p-5">
+
+          <div
+            class="h-4 w-1/3 rounded bg-[#EDE3D3]"
+          ></div>
+
+          <div
+            class="h-7 w-2/3 rounded bg-[#EDE3D3]"
+          ></div>
+
+          <div
+            class="h-4 w-full rounded bg-[#EDE3D3]"
+          ></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- ERROR DEL CATÁLOGO -->
+    <!-- ====================================== -->
+
+    <div
+      *ngIf="errorProductos"
+      class="rounded-2xl border border-red-200
+             bg-red-50 p-6 text-sm text-red-700"
+    >
+      {{ errorProductos }}
+    </div>
+
+    <!-- ====================================== -->
+    <!-- PRODUCTOS -->
+    <!-- ====================================== -->
+
+    <ng-container
+      *ngIf="!cargandoProductos && !errorProductos"
+    >
+
+      <!-- PRODUCTOS DESTACADOS -->
+      <div
+        class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3"
+      >
+
+        <article
+          *ngFor="let producto of productosDestacadosBD"
+          class="group flex h-full flex-col
+                 overflow-hidden rounded-[1.5rem]
+                 border border-[#E8DED2]
+                 bg-white transition-all duration-300
+                 hover:-translate-y-1 hover:shadow-xl"
+        >
+
+          <!-- FOTO -->
+          <div
+            class="relative aspect-square
+                   overflow-hidden bg-[#EDE3D3]"
+          >
+
+            <img
+              *ngIf="imagenProducto(producto)"
+              [src]="imagenProducto(producto)"
+              [alt]="producto.nombre"
+              loading="lazy"
+              class="h-full w-full object-cover
+                     transition-transform duration-700
+                     group-hover:scale-110"
+            >
+
+            <div
+              *ngIf="!imagenProducto(producto)"
+              class="flex h-full items-center
+                     justify-center text-sm text-[#806D5E]"
+            >
+              Imagen no disponible
+            </div>
+
+            <span
+              *ngIf="producto.destacado"
+              class="absolute left-4 top-4
+                     rounded-full bg-[#F9F8F3]/95
+                     px-4 py-2 text-[11px]
+                     font-medium text-[#3B2A1E]"
+            >
+              ✦ Destacado
+            </span>
+
+            <span
+              *ngIf="producto.stock_disponible <= 0"
+              class="absolute right-4 top-4
+                     rounded-full bg-[#3B2A1E]
+                     px-4 py-2 text-xs text-white"
+            >
+              Agotado
+            </span>
+
+          </div>
+
+          <!-- INFORMACIÓN -->
+          <div
+            class="flex flex-1 flex-col p-6"
+          >
+
+            <p
+              class="text-[11px] uppercase
+                     tracking-[0.2em] text-[#B9876D]"
+            >
+              {{
+                producto.categoria_aroma ||
+                'Colección LUMÉ'
+              }}
+            </p>
+
+            <h3
+              class="mt-3 font-serif text-2xl"
+            >
+              {{ producto.nombre }}
+            </h3>
+
+            <p
+              class="mt-2 text-sm text-[#A27D68]"
+            >
+              {{
+                producto.aroma ||
+                'Vela aromática artesanal'
+              }}
+            </p>
+
+            <p
+              class="mt-4 line-clamp-3 text-sm
+                     leading-7 text-[#806D5E]"
+            >
+              {{
+                producto.descripcion ||
+                'Una experiencia aromática creada para transformar tus momentos.'
+              }}
+            </p>
+
+            <div class="mt-auto pt-6">
+
+              <div
+                class="flex items-end justify-between
+                       gap-3 border-t border-[#EFE7DE]
+                       pt-5"
+              >
+
+                <div>
+
+                  <p
+                    class="text-xs text-[#9A8879]"
+                  >
+                    {{
+                      producto.presentacion ||
+                      'Presentación artesanal'
+                    }}
+                  </p>
+
+                  <p
+                    class="mt-1 font-serif
+                           text-2xl font-semibold"
+                  >
+                    {{
+                      producto.precio_venta
+                        | currency:'MXN':'symbol':'1.2-2'
+                    }}
+                  </p>
+
+                </div>
+
+                <span
+                  class="rounded-full px-3 py-1 text-xs"
+                  [ngClass]="
+                    producto.stock_disponible > 0
+                      ? 'bg-[#F0F4E9] text-[#64734E]'
+                      : 'bg-[#F6E9E4] text-[#A65B4B]'
+                  "
+                >
+                  {{
+                    producto.stock_disponible > 0
+                      ? 'Disponible'
+                      : 'Agotado'
+                  }}
+                </span>
+
+              </div>
+
+              <button
+                type="button"
+                (click)="agregarProductoBD(producto)"
+                [disabled]="producto.stock_disponible <= 0"
+                class="mt-5 flex w-full items-center
+                       justify-center gap-3 rounded-full
+                       bg-[#3B2A1E] px-5 py-3.5
+                       text-sm font-medium text-white
+                       transition-all duration-300
+                       hover:bg-[#B9876D]
+                       disabled:cursor-not-allowed
+                       disabled:bg-[#C8B8A7]"
+              >
+
+                <span>
+                  {{
+                    producto.stock_disponible > 0
+                      ? 'Agregar al carrito'
+                      : 'Sin existencias'
+                  }}
+                </span>
+
+                <span
+                  *ngIf="producto.stock_disponible > 0"
+                >
+                  ↗
+                </span>
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </article>
+
+      </div>
+
+      <!-- ====================================== -->
+      <!-- RESTO DE PRODUCTOS -->
+      <!-- ====================================== -->
+
+      <div
+        *ngIf="productosRestantesBD.length > 0"
+        class="mt-16"
+      >
+
+        <div class="mb-8">
+
+          <p
+            class="text-xs uppercase
+                   tracking-[0.3em] text-[#B9876D]"
+          >
+            Sigue explorando
+          </p>
+
+          <h3
+            class="mt-3 font-serif text-3xl"
+          >
+            Más aromas para ti
+          </h3>
+
+        </div>
+
+        <div
+          class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3"
+        >
+
+          <article
+            *ngFor="let producto of productosRestantesBD"
+            class="group flex h-full flex-col
+                   overflow-hidden rounded-[1.5rem]
+                   border border-[#E8DED2]
+                   bg-white transition-all duration-300
+                   hover:-translate-y-1 hover:shadow-xl"
+          >
+
+            <!-- FOTO -->
+            <div
+              class="relative aspect-square
+                     overflow-hidden bg-[#EDE3D3]"
+            >
+
+              <img
+                *ngIf="imagenProducto(producto)"
+                [src]="imagenProducto(producto)"
+                [alt]="producto.nombre"
+                loading="lazy"
+                class="h-full w-full object-cover
+                       transition-transform duration-700
+                       group-hover:scale-110"
+              >
+
+              <div
+                *ngIf="!imagenProducto(producto)"
+                class="flex h-full items-center
+                       justify-center text-sm text-[#806D5E]"
+              >
+                Imagen no disponible
+              </div>
+
+              <span
+                *ngIf="producto.stock_disponible <= 0"
+                class="absolute right-4 top-4
+                       rounded-full bg-[#3B2A1E]
+                       px-4 py-2 text-xs text-white"
+              >
+                Agotado
+              </span>
+
+            </div>
+
+            <!-- INFORMACIÓN -->
+            <div
+              class="flex flex-1 flex-col p-6"
+            >
+
+              <p
+                class="text-[11px] uppercase
+                       tracking-[0.2em] text-[#B9876D]"
+              >
+                {{
+                  producto.categoria_aroma ||
+                  'Colección LUMÉ'
+                }}
+              </p>
+
+              <h3
+                class="mt-3 font-serif text-2xl"
+              >
+                {{ producto.nombre }}
+              </h3>
+
+              <p
+                class="mt-3 line-clamp-3
+                       text-sm leading-7 text-[#806D5E]"
+              >
+                {{
+                  producto.descripcion ||
+                  'Una vela artesanal para tus momentos especiales.'
+                }}
+              </p>
+
+              <div class="mt-auto pt-6">
+
+                <div
+                  class="flex items-center justify-between
+                         border-t border-[#EFE7DE] pt-5"
+                >
+
+                  <p
+                    class="font-serif text-2xl font-semibold"
+                  >
+                    {{
+                      producto.precio_venta
+                        | currency:'MXN':'symbol':'1.2-2'
+                    }}
+                  </p>
+
+                  <p
+                    class="text-xs text-[#806D5E]"
+                  >
+                    {{ producto.stock_disponible }} disponibles
+                  </p>
+
+                </div>
+
+                <button
+                  type="button"
+                  (click)="agregarProductoBD(producto)"
+                  [disabled]="producto.stock_disponible <= 0"
+                  class="mt-5 w-full rounded-full
+                         bg-[#3B2A1E] px-5 py-3.5
+                         text-sm text-white transition
+                         hover:bg-[#B9876D]
+                         disabled:cursor-not-allowed
+                         disabled:bg-[#C8B8A7]"
+                >
+                  {{
+                    producto.stock_disponible > 0
+                      ? 'Agregar al carrito ↗'
+                      : 'Sin existencias'
+                  }}
+                </button>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </div>
+
+      <!-- ====================================== -->
+      <!-- CATÁLOGO VACÍO -->
+      <!-- ====================================== -->
+
+      <div
+        *ngIf="productosBD.length === 0"
+        class="rounded-2xl border border-[#E3D8C5]
+               bg-white px-6 py-14 text-center"
+      >
+
+        <p class="font-serif text-2xl">
+          Pronto encontrarás nuevas velas.
+        </p>
+
+        <p
+          class="mt-3 text-sm text-[#806D5E]"
+        >
+          Todavía no hay productos publicados.
+        </p>
+
+      </div>
+
+    </ng-container>
+
+  </section>
+
+  <!-- ====================================== -->
+  <!-- EXPERIENCIA SENSORIAL -->
+  <!-- ====================================== -->
+
+  <section
+    id="experiencia"
+    class="scroll-mt-28 bg-[#EDE3D3]"
+  >
+
+    <div
+      class="mx-auto grid max-w-7xl items-center
+             gap-12 px-5 py-14
+             lg:grid-cols-2 lg:px-10 lg:py-20"
+    >
+
+      <!-- IMAGEN -->
+      <div
+        class="overflow-hidden rounded-[2rem]"
+      >
+
+        <img
+          src="/imagenes/productos/lavandaserena.jpeg"
+          alt="Vela Lavanda Serena de LUMÉ"
+          loading="lazy"
+          class="h-[420px] w-full object-cover
+                 lg:h-[520px]"
+        >
+
+      </div>
+
+      <!-- TEXTO -->
+      <div class="space-y-7">
+
+        <p
+          class="text-xs uppercase
+                 tracking-[0.3em] text-[#A27D68]"
+        >
+          El arte de crear ambientes
+        </p>
+
+        <h2
+          class="font-serif text-4xl leading-tight
+                 sm:text-5xl"
+        >
+          Tu espacio merece
+
+          <span class="italic text-[#B9876D]">
+            sentirse especial.
+          </span>
+
+        </h2>
+
+        <p
+          class="max-w-lg text-sm leading-8
+                 text-[#806D5E]"
+        >
+          Hay aromas que nos recuerdan un lugar,
+          una persona o un momento.
+
+          En LUMÉ creamos velas para acompañar
+          esas pequeñas experiencias que hacen
+          especial cada día.
+        </p>
+
+        <div class="grid grid-cols-2 gap-4">
+
+          <div
+            class="rounded-2xl bg-[#F9F8F3]/70 p-5"
+          >
+
+            <p class="font-serif text-xl">
+              Relájate
+            </p>
+
+            <p
+              class="mt-2 text-xs leading-6
+                     text-[#806D5E]"
+            >
+              Crea una atmósfera tranquila.
+            </p>
+
+          </div>
+
+          <div
+            class="rounded-2xl bg-[#F9F8F3]/70 p-5"
+          >
+
+            <p class="font-serif text-xl">
+              Reconecta
+            </p>
+
+            <p
+              class="mt-2 text-xs leading-6
+                     text-[#806D5E]"
+            >
+              Disfruta de tus pequeños rituales.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ====================================== -->
+  <!-- SOBRE LUMÉ -->
+  <!-- ====================================== -->
+
+  <section
+    id="nosotros"
+    class="scroll-mt-28 bg-white"
+  >
+
+    <div
+      class="mx-auto grid max-w-7xl items-center
+             gap-12 px-5 py-20
+             lg:grid-cols-2 lg:px-10"
+    >
+
+      <!-- TEXTO -->
+      <div class="space-y-6">
+
+        <p
+          class="text-xs uppercase
+                 tracking-[0.3em] text-[#B9876D]"
+        >
+          Nuestra filosofía
+        </p>
+
+        <h2
+          class="font-serif text-4xl leading-tight
+                 sm:text-5xl"
+        >
+          Más que una vela,
+
+          <span class="italic text-[#B9876D]">
+            una experiencia.
+          </span>
+
+        </h2>
+
+        <p
+          class="text-sm leading-8 text-[#806D5E]"
+        >
+          LUMÉ nace de la idea de que los pequeños
+          detalles pueden transformar nuestra rutina.
+
+          Combinamos aromas, diseño y elaboración
+          artesanal para crear momentos cálidos
+          y memorables.
+        </p>
+
+        <p
+          class="text-sm leading-8 text-[#806D5E]"
+        >
+          Cada pieza busca complementar tu hogar
+          y convertirse en parte de tus momentos favoritos.
+        </p>
+
+      </div>
+
+      <!-- IMÁGENES -->
+      <div class="grid grid-cols-2 gap-4">
+
+        <img
+          src="/imagenes/productos/rosa&peonia.jpeg"
+          alt="Vela Rosa y Peonía"
+          loading="lazy"
+          class="h-80 w-full rounded-2xl object-cover"
+        >
+
+        <img
+          src="/imagenes/productos/sandalo&cedro.jpeg"
+          alt="Vela Sándalo y Cedro"
+          loading="lazy"
+          class="mt-10 h-80 w-full rounded-2xl object-cover"
+        >
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ====================================== -->
+  <!-- LLAMADA A LA ACCIÓN -->
+  <!-- ====================================== -->
+
+  <section
+    class="bg-[#DDA583]/20 px-5 py-16 text-center"
+  >
+
+    <p
+      class="text-xs uppercase tracking-[0.3em]
+             text-[#A27D68]"
+    >
+      Un detalle para ti
+    </p>
+
+    <h2
+      class="mx-auto mt-4 max-w-2xl
+             font-serif text-4xl sm:text-5xl"
+    >
+      Encuentra el aroma que te haga sentir en casa.
+    </h2>
+
+  </section>
+
+  <!-- ====================================== -->
+  <!-- FOOTER -->
+  <!-- ====================================== -->
+
+  <footer
+    class="bg-[#3B2A1E] text-[#F9F8F3]"
+  >
+
+    <!-- CONTENEDOR DE TRES COLUMNAS -->
+    <div
+      class="mx-auto grid max-w-7xl gap-10
+             px-5 py-14 md:grid-cols-3 lg:px-10"
+    >
+
+      <!-- MARCA -->
+      <div>
+
+        <h2
+          class="font-serif text-3xl tracking-[0.18em]"
+        >
+          LUMÉ
+        </h2>
+
+        <p
+          class="mt-4 max-w-xs text-sm
+                 leading-7 text-[#E3D8C5]"
+        >
+          Velas aromáticas artesanales para transformar
+          tus espacios y acompañar tus momentos.
+        </p>
+
+      </div>
+
+      <!-- EXPLORA -->
+      <div>
+
+        <h3 class="font-serif text-xl">
+          Explora
+        </h3>
+
+        <div
+          class="mt-5 flex flex-col gap-3
+                 text-sm text-[#E3D8C5]"
+        >
+
+          <a
+            href="#inicio"
+            class="hover:text-white"
+          >
+            Inicio
+          </a>
+
+          <a
+            href="#coleccion"
+            class="hover:text-white"
+          >
+            Colección
+          </a>
+
+          <a
+            href="#nosotros"
+            class="hover:text-white"
+          >
+            Sobre nosotros
+          </a>
+
+        </div>
+
+      </div>
+
+      <!-- TU CUENTA -->
+      <div>
+
+        <h3 class="font-serif text-xl">
+          Tu cuenta
+        </h3>
+
+        <div
+          class="mt-5 flex flex-col gap-3
+                 text-sm text-[#E3D8C5]"
+        >
+
+          <!-- MI CARRITO -->
+          <a
+            routerLink="/carrito"
+            class="hover:text-white"
+          >
+            Mi carrito
+          </a>
+
+          <!-- MIS PEDIDOS -->
+          <a
+            *ngIf="sesionIniciada"
+            routerLink="/cliente/mis-pedidos"
+            class="hover:text-white"
+          >
+            Mis pedidos
+          </a>
+
+          <!-- INICIAR SESIÓN -->
+          <a
+            *ngIf="!sesionIniciada && !verificandoSesion"
+            routerLink="/cliente/login"
+            class="hover:text-white"
+          >
+            Iniciar sesión
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+    <!-- FIN DEL CONTENEDOR DE TRES COLUMNAS -->
+
+    <!-- COPYRIGHT -->
+    <div
+      class="border-t border-white/15
+             px-5 py-5 text-center
+             text-xs text-[#E3D8C5]"
+    >
+      © LUMÉ · Velas Aromáticas Artesanales
+    </div>
+
+  </footer>
+
+</div>
+<!-- FIN DEL CONTENEDOR PRINCIPAL -->

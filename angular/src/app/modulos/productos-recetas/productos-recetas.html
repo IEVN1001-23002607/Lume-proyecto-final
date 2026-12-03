@@ -1,0 +1,1460 @@
+
+<div class="space-y-6 text-[#3B2A1E]">
+
+  <!-- ENCABEZADO -->
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#B9876D]">
+        LUMÉ · Administración
+      </p>
+      <h1 class="mt-2 font-serif text-3xl">
+        Productos y recetas
+      </h1>
+      <p class="mt-2 max-w-2xl text-sm text-[#6B5D4D]">
+        Administra tus velas artesanales, ingredientes,
+        recetas de fabricación y publicación en la tienda.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="actualizarListados()"
+      [disabled]="cargando"
+      class="rounded-xl border border-[#E3D8C5] bg-white px-5 py-3 text-sm hover:bg-[#F9F8F3] disabled:opacity-50">
+      {{ cargando ? 'Actualizando...' : 'Actualizar datos' }}
+    </button>
+  </header>
+
+  <!-- INDICADORES -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+    <div class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#6B5D4D]">Productos registrados</p>
+      <p class="mt-2 font-serif text-3xl">{{ totalProductos }}</p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#6B5D4D]">Productos activos</p>
+      <p class="mt-2 font-serif text-3xl text-[#61754F]">
+        {{ productosActivos }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#6B5D4D]">Borradores</p>
+      <p class="mt-2 font-serif text-3xl text-[#B9876D]">
+        {{ productosBorrador }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#6B5D4D]">Recetas activas</p>
+      <p class="mt-2 font-serif text-3xl text-[#61754F]">
+        {{ recetasActivas }}
+      </p>
+    </div>
+  </div>
+
+  <!-- MENSAJES -->
+  <div
+    *ngIf="mensaje"
+    role="status"
+    class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+    {{ mensaje }}
+  </div>
+
+  <div
+    *ngIf="error"
+    role="alert"
+    class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+    {{ error }}
+  </div>
+
+  <!-- GESTIÓN -->
+  <section class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm sm:p-6">
+
+    <div class="mb-5">
+      <h2 class="font-serif text-2xl">Gestión de fabricación</h2>
+      <p class="mt-1 text-sm text-[#6B5D4D]">
+        Selecciona la operación que deseas realizar.
+      </p>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+
+      <button
+        type="button"
+        (click)="abrirOperacion(0)"
+        class="rounded-xl bg-[#3B2A1E] p-4 text-left text-white transition hover:bg-[#604735]">
+        <span class="block font-medium">+ Registrar nueva vela</span>
+        <span class="mt-1 block text-xs text-[#EDE3D3]">
+          Crear un producto en borrador
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="abrirOperacion(1)"
+        class="rounded-xl border border-[#E3D8C5] bg-[#F9F8F3] p-4 text-left transition hover:bg-[#EDE3D3]">
+        <span class="block font-medium">+ Crear receta</span>
+        <span class="mt-1 block text-xs text-[#6B5D4D]">
+          Definir materiales y cantidades
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="abrirOperacion(2)"
+        class="rounded-xl border border-[#E3D8C5] bg-[#F9F8F3] p-4 text-left transition hover:bg-[#EDE3D3]">
+        <span class="block font-medium">+ Agregar ingredientes</span>
+        <span class="mt-1 block text-xs text-[#6B5D4D]">
+          Completar una receta existente
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="abrirOperacion(3)"
+        class="rounded-xl border border-[#E3D8C5] bg-[#F9F8F3] p-4 text-left transition hover:bg-[#EDE3D3]">
+        <span class="block font-medium">Activar receta</span>
+        <span class="mt-1 block text-xs text-[#6B5D4D]">
+          Seleccionar la versión vigente
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="abrirOperacion(4)"
+        class="rounded-xl border border-[#DDA583] bg-[#EDE3D3] p-4 text-left transition hover:bg-[#E5D4C1]">
+        <span class="block font-medium">Publicar producto</span>
+        <span class="mt-1 block text-xs text-[#6B5D4D]">
+          Habilitar una vela para la tienda
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- REGISTROS: SOLO PÁGINA PRINCIPAL -->
+  <section class="overflow-hidden rounded-2xl border border-[#E3D8C5] bg-white shadow-sm">
+
+    <div class="border-b border-[#E3D8C5] p-5 sm:p-6">
+      <h2 class="font-serif text-2xl">Registros y seguimiento</h2>
+      <p class="mt-1 text-sm text-[#6B5D4D]">
+        Consulta y administra tus productos y recetas.
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          (click)="cambiarPestana('productos')"
+          class="rounded-xl px-5 py-2.5 text-sm font-medium"
+          [ngClass]="pestanaActiva === 'productos'
+            ? 'bg-[#3B2A1E] text-white'
+            : 'bg-[#F9F8F3] text-[#6B5D4D]'">
+          Productos ({{ productos.length }})
+        </button>
+
+        <button
+          type="button"
+          (click)="cambiarPestana('recetas')"
+          class="rounded-xl px-5 py-2.5 text-sm font-medium"
+          [ngClass]="pestanaActiva === 'recetas'
+            ? 'bg-[#3B2A1E] text-white'
+            : 'bg-[#F9F8F3] text-[#6B5D4D]'">
+          Recetas ({{ recetas.length }})
+        </button>
+      </div>
+    </div>
+
+    <!-- TABLA PRODUCTOS -->
+    <div *ngIf="pestanaActiva === 'productos'">
+
+      <div class="grid gap-3 p-5 md:grid-cols-[1fr_180px_100px]">
+        <input
+          type="search"
+          placeholder="Buscar nombre, aroma o presentación..."
+          aria-label="Buscar productos"
+          [ngModel]="buscarProducto"
+          (ngModelChange)="cambiarBusquedaProductos($event)"
+          class="rounded-xl border border-[#E3D8C5] px-4 py-3 text-sm outline-none focus:border-[#B9876D]">
+
+        <select
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="paginaProductos = 1"
+          aria-label="Filtrar por estado"
+          class="rounded-xl border border-[#E3D8C5] bg-white px-3 py-3 text-sm">
+          <option value="Todos">Todos</option>
+          <option value="Activo">Activos</option>
+          <option value="Borrador">Borradores</option>
+          <option value="Inactivo">Inactivos</option>
+        </select>
+
+        <select
+          [ngModel]="limiteProductos"
+          (ngModelChange)="cambiarLimiteProductos(+$event)"
+          aria-label="Registros por página"
+          class="rounded-xl border border-[#E3D8C5] bg-white px-3 py-3 text-sm">
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+          <option [ngValue]="50">50</option>
+        </select>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[800px] text-left text-sm">
+
+          <thead class="bg-[#F9F8F3] text-xs uppercase text-[#6B5D4D]">
+            <tr>
+              <th class="p-4">Producto</th>
+              <th class="p-4">Aroma</th>
+              <th class="p-4">Presentación</th>
+              <th class="p-4">Precio</th>
+              <th class="p-4">Estado</th>
+              <th class="p-4 text-right">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngFor="let p of productosPaginados"
+              class="border-t border-[#E3D8C5] hover:bg-[#FCFAF7]">
+<td class="px-5 py-4">
+
+  <div class="flex items-center gap-4">
+
+    <img
+      [src]="obtenerImagen(p)"
+      [alt]="p.nombre"
+      (error)="imagenNoDisponible($event)"
+      class="h-16 w-16 shrink-0 rounded-xl
+             border border-[#E3D8C5]
+             bg-[#F9F8F3] object-cover"
+    />
+
+    <div class="min-w-0">
+
+      <p class="font-semibold text-[#3B2A1E]">
+        {{ p.nombre }}
+      </p>
+
+      <p class="mt-1 text-xs text-[#6B5D4D]">
+        ID #{{ p.idproducto ?? p.id }}
+      </p>
+
+    </div>
+
+  </div>
+
+</td>
+
+              <td class="p-4">{{ p.aroma }}</td>
+              <td class="p-4">{{ p.presentacion }}</td>
+              <td class="p-4 font-medium">
+                {{ p.precio_venta | currency:'MXN' }}
+              </td>
+
+              <td class="p-4">
+                <span
+                  class="rounded-full px-3 py-1 text-xs"
+                  [ngClass]="{
+                    'bg-[#DDE8D5] text-[#2F4A2A]': p.estado === 'Activo',
+                    'bg-[#F3E2C0] text-[#6B4A0F]': p.estado === 'Borrador',
+                    'bg-stone-100 text-stone-600': p.estado === 'Inactivo'
+                  }">
+                  {{ p.estado }}
+                </span>
+              </td>
+
+              <td class="p-4">
+                <div class="flex flex-wrap justify-end gap-2">
+                  <button type="button" (click)="verDetalleProducto(p)" class="rounded-lg bg-[#EDE3D3] px-4 py-2 text-xs font-medium text-[#3B2A1E] hover:bg-[#DDA583]">Ver detalle</button>
+                  <button
+                    type="button"
+                    (click)="editarProducto(p)"
+                    class="rounded-lg bg-[#3B2A1E] px-4 py-2 text-xs text-white">
+                    Editar
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="eliminarProducto(p)"
+                    class="rounded-lg border border-red-200 px-4 py-2 text-xs text-red-700">
+                    Eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="productosPaginados.length === 0">
+              <td colspan="6" class="p-10 text-center text-[#6B5D4D]">
+                No se encontraron productos.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3D8C5] p-5">
+        <p class="text-xs text-[#6B5D4D]">
+          Mostrando {{ inicioProductos }}–{{ finProductos }}
+          de {{ productosFiltrados.length }}
+        </p>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            (click)="anteriorProductos()"
+            [disabled]="paginaVisibleProductos === 1"
+            class="rounded-lg border border-[#E3D8C5] px-4 py-2 text-sm disabled:opacity-40">
+            Anterior
+          </button>
+
+          <span class="text-sm">
+            {{ paginaVisibleProductos }}/{{ totalPaginasProductos }}
+          </span>
+
+          <button
+            type="button"
+            (click)="siguienteProductos()"
+            [disabled]="paginaVisibleProductos >= totalPaginasProductos"
+            class="rounded-lg border border-[#E3D8C5] px-4 py-2 text-sm disabled:opacity-40">
+            Siguiente
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA RECETAS -->
+    <div *ngIf="pestanaActiva === 'recetas'">
+
+      <div class="grid gap-3 p-5 md:grid-cols-[1fr_100px]">
+        <input
+          type="search"
+          placeholder="Buscar receta, producto o versión..."
+          aria-label="Buscar recetas"
+          [ngModel]="buscarReceta"
+          (ngModelChange)="cambiarBusquedaRecetas($event)"
+          class="rounded-xl border border-[#E3D8C5] px-4 py-3 text-sm">
+
+        <select
+          [ngModel]="limiteRecetas"
+          (ngModelChange)="cambiarLimiteRecetas(+$event)"
+          aria-label="Registros por página"
+          class="rounded-xl border border-[#E3D8C5] bg-white px-3 py-3 text-sm">
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+          <option [ngValue]="50">50</option>
+        </select>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[700px] text-left text-sm">
+
+          <thead class="bg-[#F9F8F3] text-xs uppercase text-[#6B5D4D]">
+            <tr>
+              <th class="p-4">ID</th>
+              <th class="p-4">Producto</th>
+              <th class="p-4">Versión</th>
+              <th class="p-4">Ingredientes</th>
+              <th class="p-4">Estado</th>
+              <th class="p-4 text-right">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngFor="let r of recetasPaginadas"
+              class="border-t border-[#E3D8C5] hover:bg-[#FCFAF7]">
+
+              <td class="p-4">#{{ r.idreceta ?? r.id }}</td>
+              <td class="p-4 font-medium">
+                {{ r.producto || 'Sin producto' }}
+              </td>
+              <td class="p-4">Versión {{ r.version }}</td>
+              <td class="p-4">{{ r.total_ingredientes ?? 0 }}</td>
+
+              <td class="p-4">
+                <span
+                  class="rounded-full px-3 py-1 text-xs"
+                  [ngClass]="+r.activa === 1
+                    ? 'bg-[#DDE8D5] text-[#2F4A2A]'
+                    : 'bg-stone-100 text-stone-600'">
+                  {{ +r.activa === 1 ? 'Activa' : 'Inactiva' }}
+                </span>
+              </td>
+
+              <td class="p-4">
+                <div class="flex flex-wrap justify-end gap-2">
+                  <button type="button" (click)="verDetalleReceta(r)" class="rounded-lg bg-[#EDE3D3] px-4 py-2 text-xs font-medium text-[#3B2A1E] hover:bg-[#DDA583]">Ver detalle</button>
+                  <button
+                    type="button"
+                    (click)="editarReceta(r)"
+                    class="rounded-lg bg-[#3B2A1E] px-4 py-2 text-xs text-white">
+                    Editar
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="eliminarReceta(r)"
+                    class="rounded-lg border border-red-200 px-4 py-2 text-xs text-red-700">
+                    Eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="recetasPaginadas.length === 0">
+              <td colspan="6" class="p-10 text-center text-[#6B5D4D]">
+                No se encontraron recetas.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3D8C5] p-5">
+        <p class="text-xs text-[#6B5D4D]">
+          Mostrando {{ inicioRecetas }}–{{ finRecetas }}
+          de {{ recetasFiltradas.length }}
+        </p>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            (click)="anteriorRecetas()"
+            [disabled]="paginaVisibleRecetas === 1"
+            class="rounded-lg border border-[#E3D8C5] px-4 py-2 text-sm disabled:opacity-40">
+            Anterior
+          </button>
+
+          <span class="text-sm">
+            {{ paginaVisibleRecetas }}/{{ totalPaginasRecetas }}
+          </span>
+
+          <button
+            type="button"
+            (click)="siguienteRecetas()"
+            [disabled]="paginaVisibleRecetas >= totalPaginasRecetas"
+            class="rounded-lg border border-[#E3D8C5] px-4 py-2 text-sm disabled:opacity-40">
+            Siguiente
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODALES DE OPERACIONES -->
+  <div
+    *ngIf="modalActivo === 'nueva' ||
+           modalActivo === 'crearReceta' ||
+           modalActivo === 'ingredientes' ||
+           modalActivo === 'activarReceta' ||
+           modalActivo === 'publicar'"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-4"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-operacion"
+      (click)="$event.stopPropagation()"
+      class="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+
+      <header class="flex items-start justify-between border-b border-[#E3D8C5] bg-[#F9F8F3] p-5 sm:px-7">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Gestión de fabricación
+          </p>
+
+          <h2 id="titulo-modal-operacion" class="mt-2 font-serif text-2xl">
+            <ng-container [ngSwitch]="modalActivo">
+              <span *ngSwitchCase="'nueva'">Registrar nueva vela</span>
+              <span *ngSwitchCase="'crearReceta'">Crear receta de fabricación</span>
+              <span *ngSwitchCase="'ingredientes'">Agregar ingredientes</span>
+              <span *ngSwitchCase="'activarReceta'">Activar receta</span>
+              <span *ngSwitchCase="'publicar'">Publicar producto</span>
+            </ng-container>
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar modal"
+          class="text-2xl text-[#6B5D4D] disabled:opacity-40">
+          ×
+        </button>
+      </header>
+
+      <div class="min-h-0 overflow-y-auto p-5 sm:p-7">
+
+        <div
+          *ngIf="errorModal"
+          role="alert"
+          class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {{ errorModal }}
+        </div>
+
+        <!-- REGISTRAR NUEVA VELA -->
+        <form
+          *ngIf="modalActivo === 'nueva'"
+          id="form-nueva-vela"
+          #formNueva="ngForm"
+          (ngSubmit)="registrarProducto()"
+          class="space-y-5">
+
+          <p class="text-sm text-[#6B5D4D]">
+            Registra los datos de la vela. Inicialmente quedará
+            en borrador hasta que tenga una receta activa.
+          </p>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+
+            <label class="block text-sm">
+              Nombre de la vela *
+              <input
+                name="nombre"
+                required
+                [(ngModel)]="nuevoProducto.nombre"
+                placeholder="Ej. LUMÉ Lavanda Serena"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3 outline-none focus:border-[#B9876D]">
+            </label>
+
+            <label class="block text-sm">
+              Aroma *
+              <input
+                name="aroma"
+                required
+                [(ngModel)]="nuevoProducto.aroma"
+                placeholder="Ej. Lavanda"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3 outline-none focus:border-[#B9876D]">
+            </label>
+
+            <label class="block text-sm">
+              Presentación *
+              <input
+                name="presentacion"
+                required
+                [(ngModel)]="nuevoProducto.presentacion"
+                placeholder="Ej. Vaso de vidrio 200 g"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+            </label>
+
+            <label class="block text-sm">
+              Precio de venta (MXN) *
+              <input
+                name="precio_venta"
+                type="number"
+                min="0"
+                step="0.01"
+                required
+                [(ngModel)]="nuevoProducto.precio_venta"
+                placeholder="0.00"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+            </label>
+
+            <label class="block text-sm">
+              Tiempo de quemado
+              <input
+                name="tiempo_quemado"
+                [(ngModel)]="nuevoProducto.tiempo_quemado"
+                placeholder="Ej. 35 horas"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+            </label>
+
+            <label class="block text-sm">
+              Fotografía del producto
+              <input type="file" accept="image/jpeg,image/png,image/webp"
+                (change)="seleccionarImagen($event)" [disabled]="guardando"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+              <span class="mt-1 block text-xs text-[#6B5D4D]">JPG, PNG o WEBP · máximo 5 MB</span>
+            </label>
+          </div>
+
+          <img *ngIf="vistaPrevia || nuevoProducto.imagen_url" [src]="vistaPrevia || obtenerImagen(nuevoProducto)" (error)="imagenNoDisponible($event)" [alt]="nuevoProducto.nombre || 'Nueva vela'" class="h-28 w-28 rounded-xl object-cover">
+
+          <label class="block text-sm">
+            Descripción del producto *
+            <textarea
+              name="descripcion"
+              required
+              rows="4"
+              [(ngModel)]="nuevoProducto.descripcion"
+              placeholder="Describe el aroma, presentación y características de la vela."
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+            </textarea>
+          </label>
+
+          <div class="rounded-xl bg-[#F9F8F3] p-4 text-sm text-[#6B5D4D]">
+            Estado inicial: <strong>Borrador</strong>.
+            El registro no descuenta materias primas del inventario.
+          </div>
+
+          <div class="flex justify-end gap-3 border-t border-[#E3D8C5] pt-5">
+            <button
+              type="button"
+              (click)="cerrarModal()"
+              [disabled]="guardando"
+              class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              [disabled]="guardando || formNueva.invalid"
+              class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm text-white disabled:opacity-40">
+              {{ guardando ? 'Guardando...' : 'Registrar vela' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- CREAR RECETA -->
+        <form
+          *ngIf="modalActivo === 'crearReceta'"
+          id="form-crear-receta"
+          #formCrearReceta="ngForm"
+          (ngSubmit)="crearReceta()"
+          class="space-y-5">
+
+          <p class="text-sm text-[#6B5D4D]">
+            Define los materiales y las cantidades necesarias
+            para fabricar una sola vela.
+          </p>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+
+            <label class="block text-sm">
+              Producto *
+              <select
+                name="producto_id"
+                required
+                [(ngModel)]="nuevaReceta.producto_id"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+                <option [ngValue]="null">Seleccionar producto</option>
+                <option
+                  *ngFor="let p of productos"
+                  [ngValue]="p.idproducto ?? p.id">
+                  {{ p.nombre }}
+                </option>
+              </select>
+            </label>
+
+            <label class="block text-sm">
+              Versión de receta *
+              <input
+                name="version"
+                type="number"
+                min="1"
+                step="1"
+                required
+                [(ngModel)]="nuevaReceta.version"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+            </label>
+          </div>
+
+          <label class="block text-sm">
+            Observaciones
+            <textarea
+              name="descripcion"
+              rows="3"
+              [(ngModel)]="nuevaReceta.descripcion"
+              placeholder="Ej. Mezclar la esencia cuando la cera alcance la temperatura indicada."
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+            </textarea>
+          </label>
+
+          <div class="border-t border-[#E3D8C5] pt-5">
+
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-serif text-xl">Ingredientes por vela</h3>
+                <p class="mt-1 text-xs text-[#6B5D4D]">
+                  Selecciona los materiales y sus cantidades.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                (click)="agregarIngrediente()"
+                class="rounded-xl border border-[#DDA583] bg-[#EDE3D3] px-4 py-2 text-sm">
+                + Agregar material
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              <div
+                *ngFor="let ingrediente of ingredientes; let i = index"
+                class="rounded-xl border border-[#E3D8C5] bg-[#F9F8F3] p-4">
+
+                <div class="mb-3 flex items-center justify-between">
+                  <p class="text-sm font-medium">
+                    Material {{ i + 1 }}
+                  </p>
+
+                  <button
+                    type="button"
+                    (click)="quitarIngrediente(i)"
+                    [disabled]="ingredientes.length === 1"
+                    class="text-xs text-red-700 disabled:opacity-30">
+                    Quitar
+                  </button>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-3">
+
+                  <label class="block text-sm sm:col-span-3">
+                    Materia prima *
+                    <select
+                      [name]="'material_' + i"
+                      required
+                      [(ngModel)]="ingrediente.material_id"
+                      class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+                      <option [ngValue]="null">Seleccionar material</option>
+                      <option
+                        *ngFor="let m of materiales"
+                        [ngValue]="m.idmaterial ?? m.id">
+                        {{ m.nombre }}
+                      </option>
+                    </select>
+                  </label>
+
+                  <label class="block text-sm sm:col-span-2">
+                    Cantidad por vela *
+                    <input
+                      [name]="'cantidad_' + i"
+                      type="number"
+                      min="0.001"
+                      step="0.001"
+                      required
+                      [(ngModel)]="ingrediente.cantidad_por_vela"
+                      class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+                  </label>
+
+                  <label class="block text-sm">
+                    Unidad *
+                    <select
+                      [name]="'unidad_' + i"
+                      required
+                      [(ngModel)]="ingrediente.unidad"
+                      class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+                      <option *ngFor="let u of unidades" [value]="u">
+                        {{ u }}
+                      </option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[#F9F8F3] p-4 text-sm text-[#6B5D4D]">
+            La receta se guardará inicialmente como inactiva.
+            Después podrás activarla como versión vigente.
+          </div>
+
+          <div class="flex justify-end gap-3 border-t border-[#E3D8C5] pt-5">
+            <button
+              type="button"
+              (click)="cerrarModal()"
+              [disabled]="guardando"
+              class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              [disabled]="guardando || formCrearReceta.invalid"
+              class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm text-white disabled:opacity-40">
+              {{ guardando ? 'Guardando...' : 'Guardar receta' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- AGREGAR INGREDIENTES -->
+        <form
+          *ngIf="modalActivo === 'ingredientes'"
+          id="form-agregar-ingredientes"
+          #formIngredientes="ngForm"
+          (ngSubmit)="guardarIngredientes()"
+          class="space-y-5">
+
+          <p class="text-sm text-[#6B5D4D]">
+            Selecciona una receta existente y añade los
+            materiales que le hacen falta.
+          </p>
+
+          <label class="block text-sm">
+            Receta existente *
+            <select
+              name="idreceta"
+              required
+              [(ngModel)]="recetaSeleccionada"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+              <option [ngValue]="null">Seleccionar receta</option>
+              <option
+                *ngFor="let r of recetas"
+                [ngValue]="r.idreceta ?? r.id">
+                #{{ r.idreceta ?? r.id }} ·
+                {{ r.producto || 'Producto' }} ·
+                Versión {{ r.version }}
+              </option>
+            </select>
+          </label>
+
+          <div class="border-t border-[#E3D8C5] pt-5">
+
+            <div class="mb-4 flex items-center justify-between gap-3">
+              <h3 class="font-serif text-xl">Nuevos ingredientes</h3>
+
+              <button
+                type="button"
+                (click)="agregarIngrediente()"
+                class="rounded-xl border border-[#DDA583] bg-[#EDE3D3] px-4 py-2 text-sm">
+                + Agregar
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              <div
+                *ngFor="let ingrediente of ingredientes; let i = index"
+                class="rounded-xl border border-[#E3D8C5] bg-[#F9F8F3] p-4">
+
+                <div class="mb-3 flex items-center justify-between">
+                  <span class="text-sm font-medium">
+                    Ingrediente {{ i + 1 }}
+                  </span>
+
+                  <button
+                    type="button"
+                    (click)="quitarIngrediente(i)"
+                    [disabled]="ingredientes.length === 1"
+                    class="text-xs text-red-700 disabled:opacity-30">
+                    Quitar
+                  </button>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-3">
+
+                  <label class="block text-sm sm:col-span-3">
+                    Materia prima *
+                    <select
+                      [name]="'material_extra_' + i"
+                      required
+                      [(ngModel)]="ingrediente.material_id"
+                      class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+                      <option [ngValue]="null">Seleccionar material</option>
+                      <option
+                        *ngFor="let m of materiales"
+                        [ngValue]="m.idmaterial ?? m.id">
+                        {{ m.nombre }}
+                      </option>
+                    </select>
+                  </label>
+
+                  <label class="block text-sm sm:col-span-2">
+                    Cantidad por vela *
+                    <input
+                      [name]="'cantidad_extra_' + i"
+                      type="number"
+                      min="0.001"
+                      step="0.001"
+                      required
+                      [(ngModel)]="ingrediente.cantidad_por_vela"
+                      class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+                  </label>
+
+                  <label class="block text-sm">
+                    Unidad *
+                    <select
+                      [name]="'unidad_extra_' + i"
+                      required
+                      [(ngModel)]="ingrediente.unidad"
+                      class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+                      <option *ngFor="let u of unidades" [value]="u">
+                        {{ u }}
+                      </option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 border-t border-[#E3D8C5] pt-5">
+            <button
+              type="button"
+              (click)="cerrarModal()"
+              [disabled]="guardando"
+              class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              [disabled]="guardando || formIngredientes.invalid"
+              class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm text-white disabled:opacity-40">
+              {{ guardando ? 'Guardando...' : 'Agregar ingredientes' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- ACTIVAR RECETA -->
+        <form
+          *ngIf="modalActivo === 'activarReceta'"
+          id="form-activar-receta"
+          #formActivar="ngForm"
+          (ngSubmit)="activarReceta()"
+          class="space-y-5">
+
+          <p class="text-sm text-[#6B5D4D]">
+            Selecciona la receta que se utilizará como
+            versión vigente para fabricar el producto.
+          </p>
+
+          <label class="block text-sm">
+            Receta que deseas activar *
+            <select
+              name="receta"
+              required
+              [(ngModel)]="recetaSeleccionada"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+              <option [ngValue]="null">Seleccionar receta</option>
+              <option
+                *ngFor="let r of recetas"
+                [ngValue]="r.idreceta ?? r.id">
+                #{{ r.idreceta ?? r.id }} ·
+                {{ r.producto || 'Producto' }} ·
+                Versión {{ r.version }}
+                {{ r.activa ? '(Activa)' : '(Inactiva)' }}
+              </option>
+            </select>
+          </label>
+
+          <div class="rounded-xl border border-[#E3D8C5] bg-[#F9F8F3] p-4 text-sm text-[#6B5D4D]">
+            Al activar esta receta, las demás versiones
+            del mismo producto dejarán de ser vigentes.
+          </div>
+
+          <div class="flex justify-end gap-3 border-t border-[#E3D8C5] pt-5">
+            <button
+              type="button"
+              (click)="cerrarModal()"
+              [disabled]="guardando"
+              class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              [disabled]="guardando || formActivar.invalid"
+              class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm text-white disabled:opacity-40">
+              {{ guardando ? 'Activando...' : 'Activar receta' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- PUBLICAR PRODUCTO -->
+        <form
+          *ngIf="modalActivo === 'publicar'"
+          id="form-publicar-producto"
+          #formPublicar="ngForm"
+          (ngSubmit)="publicarProducto()"
+          class="space-y-5">
+
+          <p class="text-sm text-[#6B5D4D]">
+            Publica una vela para que pueda mostrarse
+            en el catálogo de la tienda LUMÉ.
+          </p>
+
+          <label class="block text-sm">
+            Producto que deseas publicar *
+            <select
+              name="producto"
+              required
+              [(ngModel)]="productoSeleccionado"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+              <option [ngValue]="null">Seleccionar producto</option>
+              <option
+                *ngFor="let p of productos"
+                [ngValue]="p.idproducto ?? p.id">
+                {{ p.nombre }} · {{ p.estado }}
+              </option>
+            </select>
+          </label>
+
+          <div class="rounded-xl border border-[#E3D8C5] bg-[#F9F8F3] p-4 text-sm text-[#6B5D4D]">
+            Para publicar un producto debe contar con
+            una receta activa que tenga ingredientes registrados.
+          </div>
+
+          <div class="flex justify-end gap-3 border-t border-[#E3D8C5] pt-5">
+            <button
+              type="button"
+              (click)="cerrarModal()"
+              [disabled]="guardando"
+              class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              [disabled]="guardando || formPublicar.invalid"
+              class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm text-white disabled:opacity-40">
+              {{ guardando ? 'Publicando...' : 'Publicar producto' }}
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL EDITAR PRODUCTO -->
+  <div
+    *ngIf="modalActivo === 'producto' && productoEditando"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-4"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-editar-producto"
+      (click)="$event.stopPropagation()"
+      class="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+
+      <header class="flex items-center justify-between border-b border-[#E3D8C5] bg-[#F9F8F3] p-5 sm:px-7">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Catálogo
+          </p>
+          <h2 id="titulo-editar-producto" class="mt-2 font-serif text-2xl">
+            Editar producto
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar"
+          class="text-2xl text-[#6B5D4D]">
+          ×
+        </button>
+      </header>
+
+      <form
+        id="form-editar-producto"
+        #formProducto="ngForm"
+        (ngSubmit)="guardarProducto()"
+        class="min-h-0 space-y-5 overflow-y-auto p-5 sm:p-7">
+
+        <div
+          *ngIf="errorModal"
+          role="alert"
+          class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+          {{ errorModal }}
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+
+          <label class="block text-sm">
+            Nombre de la vela *
+            <input
+              name="nombre"
+              required
+              [(ngModel)]="productoEditando.nombre"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </label>
+
+          <label class="block text-sm">
+            Aroma *
+            <input
+              name="aroma"
+              required
+              [(ngModel)]="productoEditando.aroma"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </label>
+
+          <label class="block text-sm">
+            Categoría aromática
+            <select
+              name="categoria_aroma"
+              [(ngModel)]="productoEditando.categoria_aroma"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+              <option value="">Seleccionar</option>
+              <option
+                *ngFor="let c of categoriasAroma"
+                [value]="c">
+                {{ c }}
+              </option>
+            </select>
+          </label>
+
+          <label class="block text-sm">
+            Presentación *
+            <input
+              name="presentacion"
+              required
+              [(ngModel)]="productoEditando.presentacion"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </label>
+
+          <label class="block text-sm">
+            Precio de venta (MXN) *
+            <input
+              name="precio_venta"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              [(ngModel)]="productoEditando.precio_venta"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </label>
+
+          <label class="block text-sm">
+            Tiempo de quemado
+            <input
+              name="tiempo_quemado"
+              [(ngModel)]="productoEditando.tiempo_quemado"
+              placeholder="Ej. 35 horas"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </label>
+
+          <label class="block text-sm">
+            Estado
+            <select
+              name="estado"
+              [(ngModel)]="productoEditando.estado"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+              <option value="Borrador">Borrador</option>
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </label>
+
+          <label class="block text-sm">
+            Producto destacado
+            <select
+              name="destacado"
+              [(ngModel)]="productoEditando.destacado"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+              <option [ngValue]="1">Sí</option>
+              <option [ngValue]="0">No</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="block text-sm">
+          Fotografía del producto
+              <input type="file" accept="image/jpeg,image/png,image/webp"
+                (change)="seleccionarImagen($event)" [disabled]="guardando"
+                class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+              <span class="mt-1 block text-xs text-[#6B5D4D]">JPG, PNG o WEBP · máximo 5 MB</span>
+        </label>
+
+        <img
+          *ngIf="vistaPrevia || productoEditando.imagen_url"
+          [src]="vistaPrevia || obtenerImagen(productoEditando)"
+          (error)="imagenNoDisponible($event)"
+          alt="Vista previa de la vela"
+          class="h-28 w-28 rounded-xl object-cover">
+
+        <label class="block text-sm">
+          Descripción *
+          <textarea
+            name="descripcion"
+            required
+            rows="4"
+            [(ngModel)]="productoEditando.descripcion"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </textarea>
+        </label>
+      </form>
+
+      <footer class="flex justify-end gap-3 border-t border-[#E3D8C5] p-5">
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          form="form-editar-producto"
+          [disabled]="guardando || formProducto.invalid"
+          class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm text-white disabled:opacity-40">
+          {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- MODAL EDITAR RECETA -->
+  <div
+    *ngIf="modalActivo === 'receta' && recetaEditando"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-4"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-editar-receta"
+      (click)="$event.stopPropagation()"
+      class="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl">
+
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Fabricación
+          </p>
+          <h2 id="titulo-editar-receta" class="mt-2 font-serif text-2xl">
+            Editar receta
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar"
+          class="text-2xl">
+          ×
+        </button>
+      </div>
+
+      <div class="mt-5 rounded-xl bg-[#F9F8F3] p-4 text-sm">
+        <p class="font-medium">
+          {{ recetaEditando.producto || 'Producto sin nombre' }}
+        </p>
+        <p class="mt-2 text-[#6B5D4D]">
+          Receta #{{ recetaEditando.idreceta ?? recetaEditando.id }}
+          · Versión {{ recetaEditando.version }}
+        </p>
+        <p class="mt-1 text-[#6B5D4D]">
+          {{ recetaEditando.total_ingredientes ?? 0 }} ingredientes
+        </p>
+      </div>
+
+      <form
+        id="form-editar-receta"
+        (ngSubmit)="guardarReceta()"
+        class="mt-5">
+
+        <label class="block text-sm">
+          Observaciones de la receta
+          <textarea
+            name="descripcion"
+            rows="5"
+            [(ngModel)]="recetaEditando.descripcion"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </textarea>
+        </label>
+
+        <p
+          *ngIf="errorModal"
+          role="alert"
+          class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          {{ errorModal }}
+        </p>
+      </form>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          form="form-editar-receta"
+          [disabled]="guardando"
+          class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm text-white disabled:opacity-40">
+          {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL ELIMINAR PRODUCTO -->
+  <div
+    *ngIf="modalActivo === 'eliminarProducto' && productoEliminar"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-4"
+    (click)="cerrarModal()">
+
+    <section
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="titulo-eliminar-producto"
+      (click)="$event.stopPropagation()"
+      class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+
+      <h2 id="titulo-eliminar-producto" class="font-serif text-2xl">
+        ¿Eliminar producto?
+      </h2>
+
+      <p class="mt-3 text-sm text-[#6B5D4D]">
+        Estás por eliminar
+        <strong>{{ productoEliminar.nombre }}</strong>.
+        Esta acción no se puede deshacer.
+      </p>
+
+      <p
+        *ngIf="errorModal"
+        role="alert"
+        class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+        {{ errorModal }}
+      </p>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          (click)="confirmarEliminarProducto()"
+          [disabled]="guardando"
+          class="rounded-xl bg-red-700 px-5 py-3 text-sm text-white disabled:opacity-40">
+          {{ guardando ? 'Eliminando...' : 'Sí, eliminar' }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL ELIMINAR RECETA -->
+  <div
+    *ngIf="modalActivo === 'eliminarReceta' && recetaEliminar"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-4"
+    (click)="cerrarModal()">
+
+    <section
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="titulo-eliminar-receta"
+      (click)="$event.stopPropagation()"
+      class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+
+      <h2 id="titulo-eliminar-receta" class="font-serif text-2xl">
+        ¿Eliminar receta?
+      </h2>
+
+      <p class="mt-3 text-sm text-[#6B5D4D]">
+        Estás por eliminar la receta
+        <strong>
+          #{{ recetaEliminar.idreceta ?? recetaEliminar.id }}
+        </strong>.
+        Si está relacionada con producción, el servidor
+        puede impedir su eliminación.
+      </p>
+
+      <p
+        *ngIf="errorModal"
+        role="alert"
+        class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+        {{ errorModal }}
+      </p>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          (click)="confirmarEliminarReceta()"
+          [disabled]="guardando"
+          class="rounded-xl bg-red-700 px-5 py-3 text-sm text-white disabled:opacity-40">
+          {{ guardando ? 'Eliminando...' : 'Sí, eliminar' }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- MODAL DE DETALLE DEL PRODUCTO -->
+  <div *ngIf="modalActivo === 'detalleProducto' && productoDetalle as p"
+       class="fixed inset-0 z-[110] flex items-center justify-center bg-[#3B2A1E]/60 p-3 sm:p-5 backdrop-blur-sm" (click)="cerrarModal()">
+    <section role="dialog" aria-modal="true" aria-labelledby="detalle-producto-titulo" (click)="$event.stopPropagation()" (keydown.escape)="cerrarModal()"
+             class="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-[#F9F8F3] shadow-2xl">
+      <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E3D8C5] p-5">
+        <div><p class="text-xs uppercase tracking-widest text-[#6B5D4D]">LUMÉ · Gestión de productos</p><h2 id="detalle-producto-titulo" class="mt-2 font-serif text-2xl">Detalle del producto</h2></div>
+        <button type="button" aria-label="Cerrar detalle" (click)="cerrarModal()" class="h-10 w-10 rounded-full bg-[#EDE3D3] hover:bg-[#DDA583]">✕</button>
+      </header>
+      <div class="min-h-0 space-y-5 overflow-y-auto p-5 sm:p-6">
+        <div class="grid gap-5 sm:grid-cols-[180px_1fr]">
+          <img [src]="obtenerImagen(p)" (error)="imagenNoDisponible($event)" [alt]="p.nombre" class="aspect-square w-full rounded-xl object-cover">
+          <div class="space-y-3">
+            <p class="text-xs text-[#6B5D4D]">Producto #{{ p.idproducto ?? p.id }}</p>
+            <h3 class="font-serif text-3xl">{{ p.nombre }}</h3>
+            <span class="inline-flex rounded-full px-3 py-1 text-xs" [ngClass]="p.estado === 'Activo' ? 'bg-[#DDE8D5] text-[#2F4A2A]' : p.estado === 'Borrador' ? 'bg-[#F3E2C0] text-[#6B4A0F]' : 'bg-[#F0D5CC] text-[#7A2E1E]'">{{ p.estado }}</span>
+            <p class="font-serif text-2xl">{{ p.precio_venta | currency:'MXN':'code' }}</p>
+            <p class="whitespace-pre-line text-sm text-[#6B5D4D]">{{ p.descripcion || 'Sin descripción registrada.' }}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="rounded-xl bg-[#EDE3D3] p-4"><p class="text-xs text-[#6B5D4D]">Aroma</p><p class="mt-1 font-medium">{{ p.aroma || 'Sin especificar' }}</p></div>
+          <div class="rounded-xl bg-[#EDE3D3] p-4"><p class="text-xs text-[#6B5D4D]">Presentación</p><p class="mt-1 font-medium">{{ p.presentacion || 'Sin especificar' }}</p></div>
+          <div class="rounded-xl bg-[#EDE3D3] p-4"><p class="text-xs text-[#6B5D4D]">Categoría aromática</p><p class="mt-1 font-medium">{{ p.categoria_aroma || 'Sin especificar' }}</p></div>
+          <div class="rounded-xl bg-[#EDE3D3] p-4"><p class="text-xs text-[#6B5D4D]">Tiempo de quemado</p><p class="mt-1 font-medium">{{ p.tiempo_quemado || 'Sin especificar' }}</p></div>
+        </div>
+        <p class="text-sm">Producto destacado: <strong>{{ +p.destacado === 1 ? 'Sí' : 'No' }}</strong></p>
+        <div class="rounded-xl border border-[#E3D8C5] bg-white p-4">
+          <h3 class="font-serif text-xl">Recetas de fabricación</h3>
+          <p class="mt-1 text-sm text-[#6B5D4D]">Consulta los materiales de cada versión.</p>
+          <div *ngFor="let r of recetasDelProducto" class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F9F8F3] p-4">
+            <div><p class="font-medium">Versión {{ r.version }}</p><p class="text-xs text-[#6B5D4D]">{{ r.total_ingredientes ?? 0 }} materiales · {{ +r.activa === 1 ? 'Activa' : 'Inactiva' }}</p></div>
+            <button type="button" (click)="verDetalleReceta(r)" class="rounded-lg bg-[#DDA583] px-4 py-2 text-sm text-black">Ver receta</button>
+          </div>
+          <p *ngIf="!recetasDelProducto.length" class="mt-3 text-sm text-[#6B5D4D]">Este producto todavía no tiene recetas registradas.</p>
+        </div>
+      </div>
+      <footer class="flex shrink-0 justify-end border-t border-[#E3D8C5] p-4"><button type="button" (click)="cerrarModal()" class="rounded-xl bg-[#DDA583] px-6 py-3 text-sm text-black">Cerrar detalle</button></footer>
+    </section>
+  </div>
+  <!-- MODAL DE DETALLE DE LA RECETA -->
+  <div *ngIf="modalActivo === 'detalleReceta' && recetaDetalle as r" class="fixed inset-0 z-[110] flex items-center justify-center bg-[#3B2A1E]/60 p-3 sm:p-5 backdrop-blur-sm" (click)="cerrarModal()">
+    <section role="dialog" aria-modal="true" aria-labelledby="detalle-receta-titulo" (click)="$event.stopPropagation()" (keydown.escape)="cerrarModal()" class="flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#F9F8F3] shadow-2xl">
+      <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E3D8C5] p-5">
+        <div><p class="text-xs uppercase tracking-widest text-[#6B5D4D]">LUMÉ · Ficha técnica de fabricación</p><h2 id="detalle-receta-titulo" class="mt-2 font-serif text-2xl">Detalle de la receta</h2></div>
+        <button type="button" aria-label="Cerrar detalle" (click)="cerrarModal()" class="h-10 w-10 rounded-full bg-[#EDE3D3] hover:bg-[#DDA583]">✕</button>
+      </header>
+      <div class="min-h-0 space-y-5 overflow-y-auto p-5 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3"><div><h3 class="font-serif text-3xl">{{ r.producto || 'Receta de fabricación' }}</h3><p class="mt-1 text-sm text-[#6B5D4D]">Receta #{{ r.idreceta ?? r.id }} · Versión {{ r.version }}</p></div><span class="rounded-full px-3 py-1 text-xs" [ngClass]="+r.activa === 1 ? 'bg-[#DDE8D5] text-[#2F4A2A]' : 'bg-[#F3E2C0] text-[#6B4A0F]'">{{ +r.activa === 1 ? 'Activa' : 'Inactiva' }}</span></div>
+        <p *ngIf="cargandoDetalle" role="status" class="rounded-xl bg-[#EDE3D3] p-6 text-center">Consultando materiales...</p>
+        <div *ngIf="errorDetalle" role="alert" class="rounded-xl bg-[#F0D5CC] p-4 text-[#7A2E1E]">{{ errorDetalle }} <button type="button" (click)="verDetalleReceta(r)" class="underline">Reintentar</button></div>
+        <ng-container *ngIf="!cargandoDetalle && !errorDetalle">
+          <div class="grid gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-[#E3D8C5] bg-white p-4"><p class="text-xs text-[#6B5D4D]">Materiales registrados</p><p class="mt-2 font-serif text-2xl">{{ ingredientesDetalle.length }}</p></div>
+            <div class="rounded-xl border border-[#E3D8C5] bg-white p-4"><p class="text-xs text-[#6B5D4D]">Rendimiento base</p><p class="mt-2 font-serif text-2xl">1 vela</p></div>
+            <div class="rounded-xl border border-[#E3D8C5] bg-white p-4"><p class="text-xs text-[#6B5D4D]">Costo de materiales por vela</p><p class="mt-2 font-serif text-2xl">{{ r.costo_materiales_estimado == null ? 'No registrado' : (r.costo_materiales_estimado | currency:'MXN':'$':'1.2-2') }}</p></div>
+          </div>
+          <div><h3 class="font-serif text-xl">Ingredientes y desglose de costos</h3><p class="mt-1 text-sm text-[#6B5D4D]">Cantidades exactas y costos actuales del inventario por vela.</p>
+            <div class="mt-3 overflow-x-auto rounded-xl border border-[#E3D8C5] bg-white"><table class="w-full min-w-[850px] text-left text-sm"><thead class="bg-[#EDE3D3]"><tr><th class="p-3">Material</th><th class="p-3">Categoría</th><th class="p-3 text-right">Por vela</th><th class="p-3">Unidad</th><th class="p-3 text-right">Costo unitario (MXN)</th><th class="p-3 text-right">Subtotal (MXN)</th></tr></thead><tbody>
+              <tr *ngFor="let i of ingredientesDetalle" class="border-t border-[#E3D8C5]"><td class="p-3 font-medium">{{ i.material }}</td><td class="p-3 text-[#6B5D4D]">{{ i.categoria || 'Material' }}</td><td class="p-3 text-right">{{ i.cantidad_por_vela | number:'1.0-3' }}</td><td class="p-3">{{ i.unidad }}</td><td class="p-3 text-right">{{ i.costo_unitario == null ? 'No registrado' : (i.costo_unitario | number:'1.2-4') }}<span class="block text-xs text-[#6B5D4D]">Por {{ i.unidad_base }}</span></td><td class="p-3 text-right font-semibold">{{ i.subtotal == null ? 'No disponible' : (i.subtotal | currency:'MXN':'$':'1.2-2') }}</td></tr>
+              <tr *ngIf="!ingredientesDetalle.length"><td colspan="6" class="p-8 text-center text-[#6B5D4D]">No hay materiales registrados.</td></tr>
+            </tbody><tfoot *ngIf="ingredientesDetalle.length" class="bg-[#EDE3D3] border-t border-[#CBBDA6]"><tr><td colspan="5" class="p-4 font-semibold">Costo total de materiales por vela</td><td class="p-4 text-right font-semibold">{{ r.costo_materiales_estimado == null ? 'No disponible' : (r.costo_materiales_estimado | currency:'MXN':'$':'1.2-2') }}</td></tr></tfoot></table></div>
+          </div>
+          <div class="rounded-xl border border-[#E3D8C5] bg-white p-4"><h3 class="font-serif text-xl">Descripción de la receta</h3><p class="mt-2 whitespace-pre-line text-sm text-[#6B5D4D]">{{ r.descripcion || 'Sin instrucciones adicionales.' }}</p></div>
+          <p class="rounded-xl bg-[#F3E2C0] p-4 text-xs text-[#6B4A0F]">Las cantidades corresponden a una vela. El costo mostrado corresponde únicamente a materiales.</p>
+        </ng-container>
+      </div>
+      <footer class="flex shrink-0 flex-wrap justify-end gap-3 border-t border-[#E3D8C5] p-4"><button *ngIf="productoDetalle" type="button" (click)="regresarDetalleProducto()" class="rounded-xl border border-[#CBBDA6] px-5 py-3 text-sm">Volver al producto</button><button type="button" (click)="cerrarModal()" class="rounded-xl bg-[#DDA583] px-6 py-3 text-sm text-black">Cerrar detalle</button></footer>
+    </section>
+  </div>
+</div>

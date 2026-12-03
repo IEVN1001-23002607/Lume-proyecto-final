@@ -1,0 +1,894 @@
+
+<div class="space-y-6 text-[#3B2A1E]">
+
+  <!-- ENCABEZADO -->
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#B9876D]">
+        LUMÉ · Gestión operativa
+      </p>
+
+      <h1 class="mt-2 font-serif text-3xl">
+        Producción y lotes
+      </h1>
+
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#806D5E]">
+        Planifica la elaboración de velas artesanales,
+        controla las órdenes de fabricación y supervisa
+        los lotes hasta su revisión de calidad.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="cargarDatos()"
+      [disabled]="cargando"
+      class="rounded-xl border border-[#E3D8C5] bg-white px-5 py-3 text-sm transition hover:bg-[#F9F8F3] disabled:opacity-50">
+      {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+    </button>
+  </header>
+
+  <!-- INDICADORES -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm">
+      <p class="text-sm text-[#806D5E]">
+        Órdenes registradas
+      </p>
+      <p class="mt-3 font-serif text-3xl">
+        {{ totalOrdenes }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        {{ ordenesPlaneadas }} pendientes de iniciar
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm">
+      <p class="text-sm text-[#806D5E]">
+        Lotes de fabricación
+      </p>
+      <p class="mt-3 font-serif text-3xl">
+        {{ totalLotes }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        {{ lotesEnProceso }} en proceso o curado
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm">
+      <p class="text-sm text-[#806D5E]">
+        Velas planificadas
+      </p>
+      <p class="mt-3 font-serif text-3xl text-[#B9876D]">
+        {{ unidadesPlanificadas }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        Unidades programadas
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm">
+      <p class="text-sm text-[#806D5E]">
+        Velas fabricadas
+      </p>
+      <p class="mt-3 font-serif text-3xl text-[#61754F]">
+        {{ unidadesFabricadas }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        Unidades registradas
+      </p>
+    </article>
+
+  </div>
+
+  <!-- MENSAJES -->
+  <div
+    *ngIf="mensaje"
+    role="status"
+    class="flex items-start justify-between gap-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+
+    <span>{{ mensaje }}</span>
+
+    <button
+      type="button"
+      (click)="mensaje = ''"
+      class="font-medium underline">
+      Cerrar
+    </button>
+  </div>
+
+  <div
+    *ngIf="error"
+    role="alert"
+    class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+    {{ error }}
+  </div>
+
+  <!-- ACCIÓN PRINCIPAL -->
+  <section class="rounded-2xl border border-[#E3D8C5] bg-white p-5 shadow-sm sm:p-6">
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+
+      <div>
+        <h2 class="font-serif text-xl">
+          Gestión de fabricación
+        </h2>
+
+        <p class="mt-2 max-w-xl text-sm text-[#806D5E]">
+          Organiza la producción de tus velas LUMÉ
+          desde la planificación hasta el control de calidad.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        (click)="abrirCrearOrden()"
+        class="rounded-xl bg-[#3B2A1E] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#604735]">
+        + Nueva orden
+      </button>
+
+    </div>
+  </section>
+
+  <!-- SEGUIMIENTO -->
+  <section class="overflow-hidden rounded-2xl border border-[#E3D8C5] bg-white shadow-sm">
+
+    <div class="border-b border-[#EEE6DC] p-5 sm:p-6">
+
+      <h2 class="font-serif text-2xl">
+        Seguimiento de producción
+      </h2>
+
+      <p class="mt-2 text-sm text-[#806D5E]">
+        Consulta órdenes, revisa el avance de los lotes
+        y realiza las operaciones disponibles.
+      </p>
+
+      <!-- PESTAÑAS -->
+      <div class="mt-5 flex flex-wrap gap-2">
+
+        <button
+          type="button"
+          (click)="cambiarPestana('ordenes')"
+          [ngClass]="pestana === 'ordenes'
+            ? 'bg-[#3B2A1E] text-white'
+            : 'bg-[#F9F8F3] text-[#806D5E]'"
+          class="rounded-xl px-5 py-2.5 text-sm font-medium transition">
+          Órdenes ({{ ordenes.length }})
+        </button>
+
+        <button
+          type="button"
+          (click)="cambiarPestana('lotes')"
+          [ngClass]="pestana === 'lotes'
+            ? 'bg-[#3B2A1E] text-white'
+            : 'bg-[#F9F8F3] text-[#806D5E]'"
+          class="rounded-xl px-5 py-2.5 text-sm font-medium transition">
+          Lotes ({{ lotes.length }})
+        </button>
+
+      </div>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+
+      <input
+        type="search"
+        [ngModel]="busqueda"
+        (ngModelChange)="cambiarBusqueda($event)"
+        placeholder="Buscar por lote, producto o estado..."
+        aria-label="Buscar registros"
+        class="w-full max-w-md rounded-xl border border-[#E3D8C5] bg-white px-4 py-3 text-sm outline-none focus:border-[#B9876D]">
+
+      <select
+        [(ngModel)]="limite"
+        (ngModelChange)="pagina = 1"
+        aria-label="Registros por página"
+        class="rounded-xl border border-[#E3D8C5] bg-white px-4 py-3 text-sm">
+
+        <option [ngValue]="5">5 por página</option>
+        <option [ngValue]="8">8 por página</option>
+        <option [ngValue]="15">15 por página</option>
+        <option [ngValue]="30">30 por página</option>
+
+      </select>
+
+    </div>
+
+    <!-- TABLA DE ÓRDENES -->
+    <div
+      *ngIf="pestana === 'ordenes'"
+      class="overflow-x-auto">
+
+      <table class="w-full min-w-[850px] text-left text-sm">
+
+        <thead class="bg-[#F9F8F3] text-xs uppercase text-[#806D5E]">
+          <tr>
+            <th class="p-4">Número de lote</th>
+            <th class="p-4">Producto</th>
+            <th class="p-4">Receta</th>
+            <th class="p-4 text-center">Planificadas</th>
+            <th class="p-4">Estado</th>
+            <th class="p-4 text-right">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let orden of ordenesPaginadas"
+            class="border-t border-[#EEE6DC] transition hover:bg-[#FCFAF7]">
+
+            <td class="p-4 font-medium">
+              {{ orden.numero_lote }}
+            </td>
+
+            <td class="p-4">
+              {{ orden.producto }}
+            </td>
+
+            <td class="p-4">
+              Versión {{ orden.version_receta || '—' }}
+            </td>
+
+            <td class="p-4 text-center">
+              {{ orden.cantidad_planificada }}
+            </td>
+
+            <td class="p-4">
+              <span
+                [ngClass]="estadoClase(orden.etapa)"
+                class="inline-flex rounded-full px-3 py-1 text-xs font-medium">
+                {{ orden.etapa }}
+              </span>
+            </td>
+
+            <td class="p-4 text-right">
+
+              <button
+                *ngIf="puedeIniciar(orden)"
+                type="button"
+                (click)="abrirIniciar(orden)"
+                class="rounded-lg bg-[#3B2A1E] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#604735]">
+                Iniciar fabricación
+              </button>
+
+              <span
+                *ngIf="!puedeIniciar(orden)"
+                class="text-xs text-[#806D5E]">
+                Sin acciones
+              </span>
+
+            </td>
+          </tr>
+
+          <tr *ngIf="!cargando && ordenesPaginadas.length === 0">
+            <td
+              colspan="6"
+              class="p-12 text-center text-sm text-[#806D5E]">
+              No se encontraron órdenes de producción.
+            </td>
+          </tr>
+
+          <tr *ngIf="cargando">
+            <td
+              colspan="6"
+              class="p-10 text-center text-sm text-[#806D5E]">
+              Cargando órdenes...
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TABLA DE LOTES -->
+    <div
+      *ngIf="pestana === 'lotes'"
+      class="overflow-x-auto">
+
+      <table class="w-full min-w-[950px] text-left text-sm">
+
+        <thead class="bg-[#F9F8F3] text-xs uppercase text-[#806D5E]">
+          <tr>
+            <th class="p-4">Número de lote</th>
+            <th class="p-4">Producto</th>
+            <th class="p-4 text-center">Planificadas</th>
+            <th class="p-4 text-center">Fabricadas</th>
+            <th class="p-4">Fin de curado</th>
+            <th class="p-4">Estado</th>
+            <th class="p-4 text-right">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let lote of lotesPaginados"
+            class="border-t border-[#EEE6DC] transition hover:bg-[#FCFAF7]">
+
+            <td class="p-4 font-medium">
+              {{ lote.numero_lote }}
+            </td>
+
+            <td class="p-4">
+              {{ lote.producto }}
+            </td>
+
+            <td class="p-4 text-center">
+              {{ lote.cantidad_planificada }}
+            </td>
+
+            <td class="p-4 text-center">
+              {{ lote.cantidad_fabricada ?? '—' }}
+            </td>
+
+            <td class="p-4">
+              {{ lote.fecha_fin_curado
+                ? (lote.fecha_fin_curado | date:'dd/MM/yyyy')
+                : 'Pendiente' }}
+            </td>
+
+            <td class="p-4">
+              <span
+                [ngClass]="estadoClase(lote.etapa)"
+                class="inline-flex rounded-full px-3 py-1 text-xs font-medium">
+                {{ lote.etapa }}
+              </span>
+            </td>
+
+            <td class="p-4 text-right">
+
+              <button
+                *ngIf="puedeEnviarCalidad(lote)"
+                type="button"
+                (click)="abrirCalidad(lote)"
+                class="rounded-lg bg-[#61754F] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#4C603B]">
+                Finalizar curado
+              </button>
+
+              <span
+                *ngIf="!puedeEnviarCalidad(lote)"
+                class="text-xs text-[#806D5E]">
+                Sin acciones
+              </span>
+
+            </td>
+          </tr>
+
+          <tr *ngIf="!cargando && lotesPaginados.length === 0">
+            <td
+              colspan="7"
+              class="p-12 text-center text-sm text-[#806D5E]">
+              No se encontraron lotes de fabricación.
+            </td>
+          </tr>
+
+          <tr *ngIf="cargando">
+            <td
+              colspan="7"
+              class="p-10 text-center text-sm text-[#806D5E]">
+              Cargando lotes...
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEE6DC] p-5">
+
+      <p class="text-xs text-[#806D5E]">
+        Mostrando {{ inicio }}–{{ fin }}
+        de {{ totalFiltrados }} registros
+      </p>
+
+      <div class="flex items-center gap-3">
+
+        <button
+          type="button"
+          (click)="anterior()"
+          [disabled]="paginaActual === 1"
+          class="rounded-lg border border-[#E3D8C5] px-4 py-2 text-sm disabled:opacity-40">
+          Anterior
+        </button>
+
+        <span class="text-sm">
+          {{ paginaActual }} / {{ totalPaginas }}
+        </span>
+
+        <button
+          type="button"
+          (click)="siguiente()"
+          [disabled]="paginaActual >= totalPaginas"
+          class="rounded-lg border border-[#E3D8C5] px-4 py-2 text-sm disabled:opacity-40">
+          Siguiente
+        </button>
+
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ======================================
+       MODAL: CREAR ORDEN
+       ====================================== -->
+
+  <div
+    *ngIf="modal === 'crear'"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-3 backdrop-blur-sm"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-crear"
+      (click)="$event.stopPropagation()"
+      class="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-[#FFFCF8] shadow-2xl">
+
+      <header class="flex items-start justify-between gap-4 border-b border-[#E9DFD3] p-5">
+
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Planificación
+          </p>
+
+          <h2
+            id="titulo-crear"
+            class="mt-2 font-serif text-2xl">
+            Nueva orden de fabricación
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar modal"
+          class="text-2xl text-[#765B49] disabled:opacity-40">
+          ×
+        </button>
+
+      </header>
+
+      <form
+        #formOrden="ngForm"
+        (ngSubmit)="crearOrden()"
+        class="min-h-0 space-y-5 overflow-y-auto p-5 sm:p-6">
+
+        <p class="text-sm leading-relaxed text-[#806D5E]">
+          Selecciona el producto, la receta activa y
+          las unidades que deseas fabricar.
+          El número de lote se generará automáticamente.
+        </p>
+
+        <div
+          *ngIf="errorModal"
+          role="alert"
+          class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {{ errorModal }}
+        </div>
+
+        <p
+          *ngIf="cargandoCatalogos"
+          class="text-sm text-[#806D5E]">
+          Cargando productos y recetas...
+        </p>
+
+        <!-- PRODUCTO -->
+        <label class="block text-sm font-medium">
+          Producto a fabricar *
+
+          <select
+            name="producto_id"
+            required
+            [(ngModel)]="nuevaOrden.producto_id"
+            (ngModelChange)="cambiarProducto()"
+            [disabled]="cargandoCatalogos"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal outline-none focus:border-[#B9876D]">
+
+            <option [ngValue]="null">
+              Selecciona un producto
+            </option>
+
+            <option
+              *ngFor="let producto of productosDisponibles"
+              [ngValue]="idProducto(producto)">
+              {{ producto.nombre }}
+            </option>
+
+          </select>
+        </label>
+
+        <!-- RECETA -->
+        <label class="block text-sm font-medium">
+          Receta de fabricación *
+
+          <select
+            name="receta_id"
+            required
+            [(ngModel)]="nuevaOrden.receta_id"
+            [disabled]="!nuevaOrden.producto_id || cargandoCatalogos"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal outline-none focus:border-[#B9876D]">
+
+            <option [ngValue]="null">
+              Selecciona una receta activa
+            </option>
+
+            <option
+              *ngFor="let receta of recetasDisponibles"
+              [ngValue]="idReceta(receta)">
+              Versión {{ receta.version ?? receta.version_receta ?? 'activa' }}
+            </option>
+
+          </select>
+
+          <span class="mt-2 block text-xs font-normal text-[#806D5E]">
+            Solo se muestran recetas activas del producto elegido.
+          </span>
+        </label>
+
+        <div
+          *ngIf="nuevaOrden.producto_id && !cargandoCatalogos && recetasDisponibles.length === 0"
+          class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          Este producto no tiene una receta activa disponible.
+          Activa una receta en el módulo Productos y recetas.
+        </div>
+
+        <!-- CANTIDAD Y RESPONSABLE -->
+        <div class="grid gap-4 sm:grid-cols-2">
+
+          <label class="block text-sm font-medium">
+            Cantidad de velas *
+
+            <input
+              name="cantidad_planificada"
+              type="number"
+              min="1"
+              step="1"
+              required
+              [(ngModel)]="nuevaOrden.cantidad_planificada"
+              placeholder="Ej. 20"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal outline-none focus:border-[#B9876D]">
+          </label>
+
+          <label class="block text-sm font-medium">
+            ID del responsable *
+
+            <input
+              name="responsable_id"
+              type="number"
+              min="1"
+              step="1"
+              required
+              [(ngModel)]="nuevaOrden.responsable_id"
+              placeholder="Ej. 1"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal outline-none focus:border-[#B9876D]">
+
+            <span class="mt-2 block text-xs font-normal text-[#806D5E]">
+              Debe ser un usuario registrado.
+            </span>
+          </label>
+
+        </div>
+
+        <!-- OBSERVACIONES -->
+        <label class="block text-sm font-medium">
+          Observaciones
+
+          <textarea
+            name="observaciones"
+            rows="3"
+            [(ngModel)]="nuevaOrden.observaciones"
+            placeholder="Ej. Producción para pedidos de diciembre"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal outline-none focus:border-[#B9876D]">
+          </textarea>
+        </label>
+
+        <div class="rounded-xl bg-[#F4EEE6] p-4 text-xs leading-relaxed text-[#806D5E]">
+          Crear la orden no descuenta materias primas.
+          El consumo se realizará al iniciar la fabricación,
+          después de verificar las existencias.
+        </div>
+
+        <!-- BOTONES -->
+        <div class="flex justify-end gap-3 border-t border-[#E9DFD3] pt-5">
+
+          <button
+            type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm disabled:opacity-40">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando || cargandoCatalogos || formOrden.invalid || !recetaElegida"
+            class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#604735] disabled:opacity-40">
+            {{ guardando ? 'Guardando...' : 'Crear orden' }}
+          </button>
+
+        </div>
+
+      </form>
+    </section>
+  </div>
+
+  <!-- ======================================
+       MODAL: INICIAR FABRICACIÓN
+       ====================================== -->
+
+  <div
+    *ngIf="modal === 'iniciar' && ordenSeleccionada"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-3 backdrop-blur-sm"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-iniciar"
+      (click)="$event.stopPropagation()"
+      class="w-full max-w-lg rounded-2xl bg-[#FFFCF8] p-6 shadow-2xl">
+
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Fabricación
+          </p>
+
+          <h2
+            id="titulo-iniciar"
+            class="mt-2 font-serif text-2xl">
+            Iniciar fabricación
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar modal"
+          class="text-2xl text-[#765B49]">
+          ×
+        </button>
+      </div>
+
+      <p class="mt-4 text-sm text-[#806D5E]">
+        Revisa la información antes de confirmar
+        el inicio de la producción.
+      </p>
+
+      <div class="mt-5 space-y-3 rounded-xl bg-[#F4EEE6] p-5 text-sm">
+
+        <div class="flex justify-between gap-4">
+          <span class="text-[#806D5E]">Lote</span>
+          <strong>{{ ordenSeleccionada.numero_lote }}</strong>
+        </div>
+
+        <div class="flex justify-between gap-4">
+          <span class="text-[#806D5E]">Producto</span>
+          <strong>{{ ordenSeleccionada.producto }}</strong>
+        </div>
+
+        <div class="flex justify-between gap-4">
+          <span class="text-[#806D5E]">Unidades</span>
+          <strong>{{ ordenSeleccionada.cantidad_planificada }}</strong>
+        </div>
+
+        <div class="flex justify-between gap-4">
+          <span class="text-[#806D5E]">Estado actual</span>
+          <strong>{{ ordenSeleccionada.etapa }}</strong>
+        </div>
+
+      </div>
+
+      
+
+      <div *ngIf="materialesFaltantes.length === 0" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        Al confirmar, se verificarán los materiales necesarios y se actualizará el inventario si hay existencias suficientes.
+      </div>
+      <div *ngIf="materialesFaltantes.length > 0" role="alert" class="mt-4 space-y-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <h3 class="font-semibold">Materiales insuficientes ({{ materialesFaltantes.length }})</h3>
+        <p>Reabastece los siguientes materiales antes de iniciar la fabricación.</p>
+        <div class="max-h-[280px] space-y-2 overflow-y-auto">
+          <article *ngFor="let material of materialesFaltantes" class="rounded-xl border border-red-100 bg-white p-3">
+            <h4 class="mb-2 font-semibold text-[#3B2A1E]">{{ material.nombre }}</h4>
+            <div class="grid grid-cols-3 gap-2 text-xs sm:text-sm">
+              <div><p>Disponible</p>{{ material.disponible | number:'1.0-3' }} {{ material.unidad }}</div>
+              <div><p>Requerido</p>{{ material.requerido | number:'1.0-3' }} {{ material.unidad }}</div>
+              <div class="font-semibold"><p>Faltante</p>{{ material.faltante | number:'1.0-3' }} {{ material.unidad }}</div>
+            </div>
+          </article>
+        </div>
+        <p>No se ha descontado ningún material del inventario.</p>
+      </div>
+
+      <div
+        *ngIf="errorModal"
+        role="alert"
+        class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        {{ errorModal }}
+      </div>
+
+      <div class="mt-6 flex justify-end gap-3">
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm disabled:opacity-40">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          (click)="iniciarFabricacion()"
+          [disabled]="guardando"
+          class="rounded-xl bg-[#3B2A1E] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#604735] disabled:opacity-40">
+          {{ guardando ? 'Verificando materiales...' : (materialesFaltantes.length ? 'Volver a verificar' : 'Confirmar inicio') }}
+        </button>
+
+      </div>
+
+    </section>
+  </div>
+
+  <!-- ======================================
+       MODAL: FINALIZAR CURADO
+       ====================================== -->
+
+  <div
+    *ngIf="modal === 'calidad' && loteSeleccionado"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-3 backdrop-blur-sm"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-calidad"
+      (click)="$event.stopPropagation()"
+      class="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-[#FFFCF8] shadow-2xl">
+
+      <header class="flex items-start justify-between gap-4 border-b border-[#E9DFD3] p-5">
+
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Control de fabricación
+          </p>
+
+          <h2
+            id="titulo-calidad"
+            class="mt-2 font-serif text-2xl">
+            Finalizar curado
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar modal"
+          class="text-2xl text-[#765B49]">
+          ×
+        </button>
+
+      </header>
+
+      <form
+        #formCalidad="ngForm"
+        (ngSubmit)="enviarACalidad()"
+        class="min-h-0 space-y-5 overflow-y-auto p-5">
+
+        <p class="text-sm leading-relaxed text-[#806D5E]">
+          Registra la cantidad real de velas fabricadas
+          y confirma la fecha en que terminó el curado.
+        </p>
+
+        <!-- INFORMACIÓN DEL LOTE -->
+        <div class="space-y-3 rounded-xl bg-[#F4EEE6] p-4 text-sm">
+
+          <div class="flex justify-between gap-4">
+            <span class="text-[#806D5E]">Lote</span>
+            <strong>{{ loteSeleccionado.numero_lote }}</strong>
+          </div>
+
+          <div class="flex justify-between gap-4">
+            <span class="text-[#806D5E]">Producto</span>
+            <strong>{{ loteSeleccionado.producto }}</strong>
+          </div>
+
+          <div class="flex justify-between gap-4">
+            <span class="text-[#806D5E]">Planificadas</span>
+            <strong>{{ loteSeleccionado.cantidad_planificada }}</strong>
+          </div>
+
+          <div class="flex justify-between gap-4">
+            <span class="text-[#806D5E]">Estado</span>
+            <strong>{{ loteSeleccionado.etapa }}</strong>
+          </div>
+
+        </div>
+
+        <div
+          *ngIf="errorModal"
+          role="alert"
+          class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {{ errorModal }}
+        </div>
+
+        <!-- CANTIDAD FABRICADA -->
+        <label class="block text-sm font-medium">
+          Unidades realmente fabricadas *
+
+          <input
+            name="cantidad_fabricada"
+            type="number"
+            min="1"
+            [max]="loteSeleccionado.cantidad_planificada"
+            step="1"
+            required
+            [(ngModel)]="datosCurado.cantidad_fabricada"
+            placeholder="Ingresa las unidades fabricadas"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal outline-none focus:border-[#B9876D]">
+
+          <span class="mt-2 block text-xs font-normal text-[#806D5E]">
+            Máximo permitido:
+            {{ loteSeleccionado.cantidad_planificada }} velas.
+          </span>
+        </label>
+
+        <!-- FECHA -->
+        <label class="block text-sm font-medium">
+          Fecha de finalización del curado *
+
+          <input
+            name="fecha_fin_curado"
+            type="date"
+            required
+            [(ngModel)]="datosCurado.fecha_fin_curado"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3 font-normal outline-none focus:border-[#B9876D]">
+        </label>
+
+        <div
+          *ngIf="loteSeleccionado.fecha_fin_curado"
+          class="rounded-xl bg-amber-50 p-4 text-xs text-amber-800">
+          Fecha programada del curado:
+          {{ loteSeleccionado.fecha_fin_curado | date:'dd/MM/yyyy' }}.
+          La fecha real no puede ser anterior a esta.
+        </div>
+
+        <div class="rounded-xl bg-[#F4EEE6] p-4 text-xs leading-relaxed text-[#806D5E]">
+          Al confirmar, el lote cambiará a
+          "Pendiente de calidad". Las velas todavía
+          no ingresarán al inventario terminado;
+          primero deberán pasar su inspección.
+        </div>
+
+        <!-- BOTONES -->
+        <div class="flex justify-end gap-3 border-t border-[#E9DFD3] pt-5">
+
+          <button
+            type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm disabled:opacity-40">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando || formCalidad.invalid"
+            class="rounded-xl bg-[#61754F] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#4C603B] disabled:opacity-40">
+            {{ guardando ? 'Procesando...' : 'Enviar a calidad' }}
+          </button>
+
+        </div>
+
+      </form>
+    </section>
+  </div>
+
+</div>

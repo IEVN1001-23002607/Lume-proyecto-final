@@ -1,0 +1,482 @@
+
+<!-- ====================================== -->
+<!-- LUMÉ - CATÁLOGO Y CARRITO -->
+<!-- ====================================== -->
+
+<div class="space-y-6">
+
+  <!-- ====================================== -->
+  <!-- ENCABEZADO -->
+  <!-- ====================================== -->
+
+  <header>
+
+    <h1
+      class="font-serif text-3xl
+             text-[#3B2A1E]">
+      {{ titulo }}
+    </h1>
+
+    <p
+      class="mt-3 text-sm leading-relaxed
+             text-[#806D5E]">
+      {{ descripcion }}
+    </p>
+
+  </header>
+
+  <!-- ====================================== -->
+  <!-- TARJETA PRINCIPAL -->
+  <!-- ====================================== -->
+
+  <section
+    class="w-full rounded-2xl border
+           border-[#E3D8C5]
+           bg-white p-5 shadow-sm
+           sm:p-6">
+
+    <!-- ENCABEZADO DE REGISTROS -->
+
+    <div
+      class="mb-6 flex flex-wrap
+             items-start justify-between gap-4">
+
+      <div>
+
+        <h2
+          class="font-serif text-2xl
+                 text-[#3B2A1E]">
+          Productos publicados
+        </h2>
+
+        <p
+          class="mt-2 text-sm text-[#806D5E]">
+          Consulta los productos disponibles en la tienda,
+          sus precios y existencias.
+        </p>
+
+      </div>
+
+      <!-- ACTUALIZAR -->
+
+      <button
+        type="button"
+        (click)="cargarProductos()"
+        [disabled]="cargando"
+        class="rounded-xl border
+               border-[#E3D8C5]
+               bg-white px-5 py-2.5
+               text-sm font-medium
+               text-[#3B2A1E]
+               transition
+               hover:bg-[#F8F3ED]
+               disabled:cursor-not-allowed
+               disabled:opacity-50">
+
+        {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+
+      </button>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- BUSCADOR -->
+    <!-- ====================================== -->
+
+    <div class="mb-5">
+
+      <input
+        type="search"
+        aria-label="Buscar productos"
+        placeholder="Buscar por producto, aroma o presentación..."
+        [ngModel]="busqueda"
+        (ngModelChange)="cambiarBusqueda($event)"
+        class="w-full rounded-xl
+               border border-[#E3D8C5]
+               bg-white px-4 py-3
+               text-sm text-[#3B2A1E]
+               outline-none transition
+               placeholder:text-[#B29A8B]
+               focus:border-[#C79679]
+               focus:ring-2
+               focus:ring-[#EDE3D3]">
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- PAGINACIÓN SUPERIOR -->
+    <!-- ====================================== -->
+
+    <div
+      class="mb-5 flex flex-wrap
+             items-center justify-between gap-4">
+
+      <div
+        class="flex items-center gap-3
+               text-sm text-[#806D5E]">
+
+        <label for="registros-por-pagina">
+          Mostrar
+        </label>
+
+        <select
+          id="registros-por-pagina"
+          [ngModel]="registrosPorPagina"
+          (ngModelChange)="cambiarLimite(+$event)"
+          class="rounded-lg border
+                 border-[#E3D8C5]
+                 bg-white px-3 py-2
+                 text-[#3B2A1E]">
+
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+
+        </select>
+
+        <span>
+          registros por página
+        </span>
+
+      </div>
+
+      <p class="text-xs text-[#806D5E]">
+        {{ productosFiltrados.length }}
+        productos encontrados
+      </p>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- MENSAJES -->
+    <!-- ====================================== -->
+
+    <div
+      *ngIf="error"
+      role="alert"
+      class="mb-5 rounded-xl
+             border border-red-200
+             bg-red-50 p-4
+             text-sm text-red-700">
+
+      {{ error }}
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- CARGANDO -->
+    <!-- ====================================== -->
+
+    <div
+      *ngIf="cargando"
+      class="py-12 text-center
+             text-sm text-[#806D5E]">
+
+      Cargando productos del catálogo...
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- TABLA DE PRODUCTOS -->
+    <!-- ====================================== -->
+
+    <div
+      *ngIf="!cargando"
+      class="w-full overflow-x-auto">
+
+      <table
+        class="w-full min-w-[850px]
+               border-collapse text-left
+               text-sm">
+
+        <!-- ENCABEZADOS -->
+
+        <thead
+          class="bg-[#F7F3EE]
+                 text-[#765B49]">
+
+          <tr>
+
+            <th class="px-4 py-4 font-semibold">
+              Producto
+            </th>
+
+            <th class="px-4 py-4 font-semibold">
+              Aroma
+            </th>
+
+            <th class="px-4 py-4 font-semibold">
+              Presentación
+            </th>
+
+            <th class="px-4 py-4 font-semibold">
+              Precio
+            </th>
+
+            <th class="px-4 py-4 font-semibold">
+              Existencia física
+            </th>
+
+            <th class="px-4 py-4 font-semibold">
+              Reservadas
+            </th>
+
+            <th class="px-4 py-4 font-semibold">
+              Disponibles
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <!-- REGISTROS -->
+
+        <tbody>
+
+          <tr
+            *ngFor="let producto of productosPaginados"
+            class="border-b
+                   border-[#EEE6DC]
+                   transition
+                   hover:bg-[#FCFAF7]">
+
+            <!-- NOMBRE -->
+
+            <td
+              class="px-4 py-4
+                     font-medium text-[#3B2A1E]">
+
+              {{ producto.nombre }}
+
+            </td>
+
+            <!-- AROMA -->
+
+            <td
+              class="px-4 py-4 text-[#3B2A1E]">
+
+              {{ producto.aroma || '—' }}
+
+            </td>
+
+            <!-- PRESENTACIÓN -->
+
+            <td
+              class="px-4 py-4 text-[#3B2A1E]">
+
+              {{ producto.presentacion || '—' }}
+
+            </td>
+
+            <!-- PRECIO -->
+
+            <td
+              class="px-4 py-4 font-medium
+                     text-[#3B2A1E]">
+
+              {{ formatearPrecio(producto.precio_venta) }}
+
+            </td>
+
+            <!-- EXISTENCIA FÍSICA -->
+
+            <td
+              class="px-4 py-4 text-[#3B2A1E]">
+
+              <ng-container
+                *ngIf="
+                  producto.inventario_encontrado;
+                  else sinInventarioFisico
+                ">
+
+                {{ producto.cantidad_fisica }}
+
+              </ng-container>
+
+              <ng-template #sinInventarioFisico>
+                <span class="text-xs text-[#A65B4B]">
+                  Sin registro
+                </span>
+              </ng-template>
+
+            </td>
+
+            <!-- RESERVADAS -->
+
+            <td
+              class="px-4 py-4 text-[#3B2A1E]">
+
+              <ng-container
+                *ngIf="
+                  producto.inventario_encontrado;
+                  else sinInventarioReservado
+                ">
+
+                {{ producto.cantidad_reservada }}
+
+              </ng-container>
+
+              <ng-template #sinInventarioReservado>
+                <span class="text-xs text-[#A65B4B]">
+                  Sin registro
+                </span>
+              </ng-template>
+
+            </td>
+
+            <!-- DISPONIBLES -->
+
+            <td class="px-4 py-4">
+
+              <ng-container
+                *ngIf="
+                  producto.inventario_encontrado;
+                  else sinInventarioDisponible
+                ">
+
+                <span
+                  class="inline-flex rounded-full
+                         px-3 py-1
+                         text-xs font-semibold"
+                  [ngClass]="
+                    (producto.disponible ?? 0) > 0
+                    ? 'bg-[#F0F4E9] text-[#64734E]'
+                    : 'bg-[#F6E9E4] text-[#A65B4B]'
+                  ">
+
+                  {{
+                    (producto.disponible ?? 0) > 0
+                    ? producto.disponible + ' unidades'
+                    : 'Agotado'
+                  }}
+
+                </span>
+
+              </ng-container>
+
+              <ng-template #sinInventarioDisponible>
+
+                <span
+                  class="rounded-full
+                         bg-[#F6E9E4]
+                         px-3 py-1
+                         text-xs font-medium
+                         text-[#A65B4B]">
+
+                  Sin registro
+
+                </span>
+
+              </ng-template>
+
+            </td>
+
+          </tr>
+
+          <!-- SIN PRODUCTOS -->
+
+          <tr
+            *ngIf="productosPaginados.length === 0">
+
+            <td
+              colspan="7"
+              class="px-4 py-12
+                     text-center
+                     text-sm text-[#806D5E]">
+
+              No se encontraron productos publicados.
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- PAGINACIÓN INFERIOR -->
+    <!-- ====================================== -->
+
+    <div
+      *ngIf="
+        !cargando &&
+        productosFiltrados.length > 0
+      "
+      class="mt-6 flex flex-wrap
+             items-center justify-between
+             gap-4 border-t
+             border-[#EEE6DC] pt-5">
+
+      <!-- CANTIDAD MOSTRADA -->
+
+      <p
+        class="text-xs text-[#806D5E]">
+
+        Mostrando
+        {{ registroInicio }}
+        a
+        {{ registroFin }}
+        de
+        {{ productosFiltrados.length }}
+        productos
+
+      </p>
+
+      <!-- CONTROLES -->
+
+      <div class="flex items-center gap-3">
+
+        <button
+          type="button"
+          (click)="paginaAnterior()"
+          [disabled]="paginaVisible === 1"
+          class="rounded-lg border
+                 border-[#E3D8C5]
+                 bg-white px-4 py-2
+                 text-sm text-[#3B2A1E]
+                 transition
+                 hover:bg-[#F8F3ED]
+                 disabled:cursor-not-allowed
+                 disabled:opacity-40">
+
+          Anterior
+
+        </button>
+
+        <span
+          class="text-sm font-medium
+                 text-[#3B2A1E]">
+
+          {{ paginaVisible }}
+          /
+          {{ totalPaginas }}
+
+        </span>
+
+        <button
+          type="button"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaVisible >= totalPaginas"
+          class="rounded-lg border
+                 border-[#E3D8C5]
+                 bg-white px-4 py-2
+                 text-sm text-[#3B2A1E]
+                 transition
+                 hover:bg-[#F8F3ED]
+                 disabled:cursor-not-allowed
+                 disabled:opacity-40">
+
+          Siguiente
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>

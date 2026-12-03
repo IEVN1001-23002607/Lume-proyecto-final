@@ -1,0 +1,169 @@
+<div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_310px]">
+
+  <section class="lume-card min-w-0 p-5">
+
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+
+      <h2 class="lume-subtitle">
+        {{ config.label }}
+      </h2>
+
+      <div class="flex gap-2">
+        <button
+          type="button"
+          class="lume-outline"
+          (click)="cargar()">
+          Actualizar
+        </button>
+
+        <button
+          *ngIf="!config.readOnly"
+          type="button"
+          class="lume-btn"
+          (click)="nuevo()">
+          + Nuevo registro
+        </button>
+      </div>
+    </div>
+
+    <input
+      class="lume-input mb-4"
+      [(ngModel)]="buscar"
+      placeholder="Buscar registros..." />
+
+    <p *ngIf="error" class="lume-error mb-3">
+      {{ error }}
+    </p>
+
+    <p *ngIf="mensaje" class="lume-success mb-3">
+      {{ mensaje }}
+    </p>
+
+    <p *ngIf="cargando" class="lume-muted">
+      Consultando registros...
+    </p>
+
+    <div class="overflow-x-auto" *ngIf="!cargando">
+
+      <table class="lume-table">
+
+        <thead>
+          <tr>
+            <th>{{ config.pk }}</th>
+
+            <th *ngFor="let campo of config.fields.slice(0, 4)">
+              {{ etiqueta(campo) }}
+            </th>
+
+            <th *ngIf="!config.readOnly">
+              Acción
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let registro of filtrados">
+
+            <td>
+              {{ registro[config.pk] }}
+            </td>
+
+            <td *ngFor="let campo of config.fields.slice(0, 4)">
+              {{ registro[campo] ?? '—' }}
+            </td>
+
+            <td *ngIf="!config.readOnly">
+              <button
+                type="button"
+                class="text-[#A56F50] underline"
+                (click)="editar(registro)">
+                Editar
+              </button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="!filtrados.length">
+            <td
+              [attr.colspan]="config.fields.slice(0, 4).length + (config.readOnly ? 1 : 2)"
+              class="py-8 text-center text-stone-500">
+              No hay registros para mostrar.
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+  </section>
+
+  <aside class="lume-card p-5">
+
+    <h2 class="lume-subtitle mb-3">
+      {{
+        mostrarFormulario
+          ? (editando === null ? 'Nuevo registro' : 'Editar registro')
+          : 'Ficha del módulo'
+      }}
+    </h2>
+
+    <p
+      *ngIf="!mostrarFormulario && !config.readOnly"
+      class="lume-muted">
+      Selecciona un registro o pulsa Nuevo registro.
+    </p>
+
+    <p
+      *ngIf="config.readOnly"
+      class="lume-muted">
+      Esta sección es de consulta.
+      Los movimientos deben registrarse desde su proceso correspondiente.
+    </p>
+
+    <form
+      *ngIf="mostrarFormulario && !config.readOnly"
+      (ngSubmit)="guardar()"
+      class="space-y-3">
+
+      <label
+        *ngFor="let campo of config.fields"
+        class="block">
+
+        <span class="mb-1 block text-xs font-medium">
+          {{ etiqueta(campo) }}
+          <span *ngIf="config.required.includes(campo)">
+            *
+          </span>
+        </span>
+
+        <input
+          class="lume-input"
+          [type]="tipo(campo)"
+          [step]="tipo(campo) === 'number' ? 'any' : null"
+          [(ngModel)]="formulario[campo]"
+          [name]="campo"
+          [required]="config.required.includes(campo)" />
+
+      </label>
+
+      <div class="flex gap-2 pt-2">
+
+        <button
+          type="submit"
+          [disabled]="guardando"
+          class="lume-btn">
+          {{ guardando ? 'Guardando...' : 'Guardar' }}
+        </button>
+
+        <button
+          type="button"
+          class="lume-outline"
+          (click)="cancelar()">
+          Cancelar
+        </button>
+
+      </div>
+    </form>
+
+  </aside>
+
+</div>

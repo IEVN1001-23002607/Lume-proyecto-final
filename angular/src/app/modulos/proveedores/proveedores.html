@@ -1,0 +1,641 @@
+
+<div class="space-y-6">
+
+  <!-- ENCABEZADO -->
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#B9876D]">
+        LUMÉ · Administración
+      </p>
+
+      <h1 class="mt-2 font-serif text-3xl text-[#3B2A1E]">
+        Proveedores
+      </h1>
+
+      <p class="mt-2 text-sm text-[#806D5E]">
+        Organiza tus proveedores y consulta los materiales
+        necesarios para elaborar las velas.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="abrirRegistrar()"
+      class="rounded-xl bg-[#3B2A1E] px-5 py-3
+             text-sm font-medium text-white
+             transition hover:bg-[#654A38]">
+      + Nuevo proveedor
+    </button>
+  </header>
+
+  <!-- INDICADORES -->
+  <div class="grid gap-4 sm:grid-cols-3">
+
+    <div class="rounded-2xl border border-[#E3D8C5]
+                bg-white p-5">
+      <p class="text-sm text-[#806D5E]">Total proveedores</p>
+      <p class="mt-2 font-serif text-3xl text-[#3B2A1E]">
+        {{ totalProveedores }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5]
+                bg-white p-5">
+      <p class="text-sm text-[#806D5E]">Activos</p>
+      <p class="mt-2 font-serif text-3xl text-[#61754F]">
+        {{ totalActivos }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5]
+                bg-white p-5">
+      <p class="text-sm text-[#806D5E]">Inactivos</p>
+      <p class="mt-2 font-serif text-3xl text-[#A65B4B]">
+        {{ totalInactivos }}
+      </p>
+    </div>
+
+  </div>
+
+  <!-- NOTIFICACIONES -->
+  <div *ngIf="mensaje" role="status"
+       class="rounded-xl border border-[#DDE7D4]
+              bg-[#F0F4E9] p-4 text-sm text-[#64734E]">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" role="alert"
+       class="rounded-xl border border-red-200
+              bg-red-50 p-4 text-sm text-red-700">
+    {{ error }}
+  </div>
+
+  <!-- DIRECTORIO -->
+  <section class="rounded-2xl border border-[#E3D8C5]
+                  bg-white p-5 shadow-sm sm:p-7">
+
+    <div class="mb-6 flex flex-wrap items-center
+                justify-between gap-4">
+      <div>
+        <h2 class="font-serif text-2xl text-[#3B2A1E]">
+          Directorio de proveedores
+        </h2>
+        <p class="mt-1 text-sm text-[#806D5E]">
+          Consulta, edita y administra sus datos.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        (click)="cargarProveedores()"
+        [disabled]="cargando || guardando"
+        class="rounded-xl border border-[#E3D8C5]
+               px-4 py-2.5 text-sm text-[#3B2A1E]
+               hover:bg-[#F9F8F3] disabled:opacity-50">
+        {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+      </button>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="mb-5 grid gap-3 md:grid-cols-[1fr_190px_auto]">
+
+      <div>
+        <label for="buscar-proveedor"
+               class="mb-2 block text-xs font-medium
+                      text-[#806D5E]">
+          Buscar proveedor
+        </label>
+
+        <input
+          id="buscar-proveedor"
+          type="search"
+          [(ngModel)]="busqueda"
+          (ngModelChange)="cambiarFiltros()"
+          placeholder="Nombre, material, contacto..."
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 px-4 py-3 text-sm outline-none
+                 focus:border-[#B9876D]">
+      </div>
+
+      <div>
+        <label for="filtro-proveedor"
+               class="mb-2 block text-xs font-medium
+                      text-[#806D5E]">
+          Estado
+        </label>
+
+        <select
+          id="filtro-proveedor"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltros()"
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 bg-white px-4 py-3 text-sm">
+          <option value="Todos">Todos</option>
+          <option value="Activo">Activos</option>
+          <option value="Inactivo">Inactivos</option>
+        </select>
+      </div>
+
+      <div class="flex items-end">
+        <button
+          type="button"
+          (click)="limpiarFiltros()"
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 px-4 py-3 text-sm text-[#806D5E]
+                 hover:bg-[#F9F8F3]">
+          Limpiar
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="mb-4 flex flex-wrap items-center
+                justify-between gap-3">
+
+      <p class="text-xs text-[#806D5E]">
+        {{ proveedoresFiltrados.length }} proveedores encontrados
+      </p>
+
+      <div class="flex items-center gap-2 text-xs text-[#806D5E]">
+        <label for="limite-proveedores">Mostrar</label>
+        <select
+          id="limite-proveedores"
+          [ngModel]="registrosPorPagina"
+          (ngModelChange)="cambiarLimite(+$event)"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-3 py-2 text-sm">
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+        </select>
+      </div>
+    </div>
+
+    <div *ngIf="cargando"
+         class="py-12 text-center text-sm text-[#806D5E]">
+      Cargando proveedores...
+    </div>
+
+    <!-- TABLA -->
+    <div *ngIf="!cargando" class="overflow-x-auto">
+      <table class="w-full min-w-[850px] text-left text-sm">
+
+        <thead class="border-b border-[#E3D8C5]
+                      bg-[#F9F8F3] text-xs uppercase
+                      tracking-wide text-[#806D5E]">
+          <tr>
+            <th class="px-4 py-4">Proveedor</th>
+            <th class="px-4 py-4">Contacto</th>
+            <th class="px-4 py-4">Teléfono</th>
+            <th class="px-4 py-4">Materiales</th>
+            <th class="px-4 py-4">Estado</th>
+            <th class="px-4 py-4 text-right">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let p of proveedoresPaginados"
+              class="border-b border-[#F1EAE0]
+                     transition hover:bg-[#FCFAF7]">
+
+            <td class="px-4 py-4">
+              <p class="font-medium text-[#3B2A1E]">
+                {{ p.nombre }}
+              </p>
+              <p class="mt-1 text-xs text-[#806D5E]">
+                {{ p.correo || 'Sin correo' }}
+              </p>
+            </td>
+
+            <td class="px-4 py-4 text-[#806D5E]">
+              {{ p.contacto || '—' }}
+            </td>
+
+            <td class="px-4 py-4 text-[#806D5E]">
+              {{ p.telefono }}
+            </td>
+
+            <td class="px-4 py-4 text-[#806D5E]">
+              <p class="max-w-[260px] whitespace-normal">
+                {{ p.materiales_suministra || '—' }}
+              </p>
+              <p *ngIf="p.precio_referencia !== null"
+                 class="mt-1 text-xs text-[#B9876D]">
+                Referencia:
+                {{ p.precio_referencia | currency:'MXN' }}
+              </p>
+            </td>
+
+            <td class="px-4 py-4">
+              <span
+                class="inline-flex rounded-full px-3 py-1
+                       text-xs font-medium"
+                [ngClass]="p.estatus === 'Activo'
+                  ? 'bg-[#F0F4E9] text-[#64734E]'
+                  : 'bg-[#F8E9E3] text-[#A65B4B]'">
+                {{ p.estatus }}
+              </span>
+            </td>
+
+            <td class="px-4 py-4">
+              <div class="flex justify-end gap-2">
+                <button
+                  type="button"
+                  (click)="abrirEditar(p)"
+                  class="rounded-lg border border-[#E3D8C5]
+                         px-3 py-2 text-xs text-[#3B2A1E]
+                         hover:bg-[#EDE3D3]">
+                  Editar
+                </button>
+
+                <button
+                  *ngIf="p.estatus === 'Activo'"
+                  type="button"
+                  (click)="abrirDesactivar(p)"
+                  class="rounded-lg border border-red-200
+                         px-3 py-2 text-xs text-red-700
+                         hover:bg-red-50">
+                  Desactivar
+                </button>
+
+                <button
+                  *ngIf="p.estatus === 'Inactivo'"
+                  type="button"
+                  (click)="abrirReactivar(p)"
+                  class="rounded-lg border border-[#DDE7D4]
+                         px-3 py-2 text-xs text-[#61754F]
+                         hover:bg-[#F0F4E9]">
+                  Reactivar
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="proveedoresPaginados.length === 0">
+            <td colspan="6"
+                class="px-4 py-12 text-center text-[#806D5E]">
+              No se encontraron proveedores.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <div *ngIf="!cargando && proveedoresFiltrados.length > 0"
+         class="mt-5 flex flex-wrap items-center
+                justify-between gap-4 border-t
+                border-[#EEE6DC] pt-5">
+
+      <p class="text-xs text-[#806D5E]">
+        Mostrando {{ registroInicio }} a {{ registroFin }}
+        de {{ proveedoresFiltrados.length }}
+      </p>
+
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="paginaAnterior()"
+          [disabled]="paginaVisible === 1"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-4 py-2 text-sm disabled:opacity-40">
+          Anterior
+        </button>
+
+        <span class="text-sm text-[#3B2A1E]">
+          {{ paginaVisible }} / {{ totalPaginas }}
+        </span>
+
+        <button
+          type="button"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaVisible >= totalPaginas"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-4 py-2 text-sm disabled:opacity-40">
+          Siguiente
+        </button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- MODAL REGISTRAR / EDITAR -->
+  <div
+    *ngIf="modalActivo === 'registrar' || modalActivo === 'editar'"
+    class="fixed inset-0 z-50 flex items-center
+           justify-center bg-[#3B2A1E]/50 p-4"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-proveedor"
+      class="flex max-h-[90vh] w-full max-w-2xl
+             flex-col overflow-hidden rounded-2xl
+             bg-white shadow-2xl"
+      (click)="$event.stopPropagation()">
+
+      <div class="flex shrink-0 items-center
+                  justify-between border-b border-[#EEE6DC]
+                  bg-[#F9F8F3] p-5 sm:px-7">
+
+        <div>
+          <p class="text-xs uppercase tracking-widest
+                    text-[#B9876D]">
+            LUMÉ · Gestión de proveedores
+          </p>
+          <h2 id="titulo-modal-proveedor"
+              class="mt-1 font-serif text-2xl text-[#3B2A1E]">
+            {{ modalActivo === 'registrar'
+              ? 'Nuevo proveedor'
+              : 'Editar proveedor' }}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar modal"
+          class="text-2xl text-[#806D5E]">
+          ×
+        </button>
+      </div>
+
+      <form
+        #formProveedor="ngForm"
+        (ngSubmit)="guardarProveedor()"
+        class="flex min-h-0 flex-col overflow-hidden">
+
+        <div class="space-y-6 overflow-y-auto p-5 sm:p-7">
+
+          <!-- DATOS GENERALES -->
+          <div>
+            <h3 class="mb-4 border-b border-[#EEE6DC]
+                       pb-2 font-medium text-[#3B2A1E]">
+              Información general
+            </h3>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="proveedor-nombre"
+                       class="mb-2 block text-sm font-medium">
+                  Nombre del proveedor *
+                </label>
+                <input
+                  id="proveedor-nombre"
+                  name="nombre"
+                  required
+                  [(ngModel)]="formulario.nombre"
+                  placeholder="Ej. Distribuidora de insumos"
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+              </div>
+
+              <div>
+                <label for="proveedor-contacto"
+                       class="mb-2 block text-sm font-medium">
+                  Persona de contacto
+                </label>
+                <input
+                  id="proveedor-contacto"
+                  name="contacto"
+                  [(ngModel)]="formulario.contacto"
+                  placeholder="Nombre del contacto"
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+              </div>
+
+              <div>
+                <label for="proveedor-telefono"
+                       class="mb-2 block text-sm font-medium">
+                  Teléfono *
+                </label>
+                <input
+                  id="proveedor-telefono"
+                  name="telefono"
+                  type="tel"
+                  required
+                  [(ngModel)]="formulario.telefono"
+                  placeholder="Ej. 4771234567"
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+              </div>
+
+              <div>
+                <label for="proveedor-correo"
+                       class="mb-2 block text-sm font-medium">
+                  Correo electrónico
+                </label>
+                <input
+                  id="proveedor-correo"
+                  name="correo"
+                  type="email"
+                  email
+                  [(ngModel)]="formulario.correo"
+                  placeholder="contacto@empresa.com"
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+              </div>
+
+              <div>
+                <label for="proveedor-estatus"
+                       class="mb-2 block text-sm font-medium">
+                  Estado
+                </label>
+                <select
+                  id="proveedor-estatus"
+                  name="estatus"
+                  [(ngModel)]="formulario.estatus"
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+                  <option value="Activo">Activo</option>
+                  <option value="Inactivo">Inactivo</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="proveedor-direccion"
+                       class="mb-2 block text-sm font-medium">
+                  Dirección
+                </label>
+                <textarea
+                  id="proveedor-direccion"
+                  name="direccion"
+                  rows="2"
+                  [(ngModel)]="formulario.direccion"
+                  placeholder="Dirección del proveedor"
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+                </textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUMINISTROS -->
+          <div>
+            <h3 class="mb-4 border-b border-[#EEE6DC]
+                       pb-2 font-medium text-[#3B2A1E]">
+              Materiales y precios
+            </h3>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="proveedor-materiales"
+                       class="mb-2 block text-sm font-medium">
+                  Materiales que suministra *
+                </label>
+                <textarea
+                  id="proveedor-materiales"
+                  name="materiales_suministra"
+                  required
+                  rows="3"
+                  [(ngModel)]="formulario.materiales_suministra"
+                  placeholder="Ej. Cera de soya, esencias, mechas..."
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+                </textarea>
+              </div>
+
+              <div>
+                <label for="proveedor-precio"
+                       class="mb-2 block text-sm font-medium">
+                  Precio de referencia (MXN)
+                </label>
+                <input
+                  id="proveedor-precio"
+                  name="precio_referencia"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  [(ngModel)]="formulario.precio_referencia"
+                  placeholder="0.00"
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="errorModal"
+               role="alert"
+               class="rounded-xl bg-red-50 p-4
+                      text-sm text-red-700">
+            {{ errorModal }}
+          </div>
+        </div>
+
+        <!-- PIE FIJO -->
+        <div class="flex shrink-0 justify-end gap-3
+                    border-t border-[#EEE6DC]
+                    bg-white p-5 sm:px-7">
+          <button
+            type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="rounded-xl border border-[#E3D8C5]
+                   px-5 py-3 text-sm text-[#3B2A1E]">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando || formProveedor.invalid"
+            class="rounded-xl bg-[#3B2A1E]
+                   px-6 py-3 text-sm font-medium text-white
+                   hover:bg-[#654A38] disabled:opacity-40">
+            {{ guardando
+              ? 'Guardando...'
+              : modalActivo === 'registrar'
+                ? 'Registrar proveedor'
+                : 'Guardar cambios' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- MODAL CONFIRMAR CAMBIO DE ESTADO -->
+  <div
+    *ngIf="(modalActivo === 'desactivar' ||
+            modalActivo === 'reactivar') &&
+            proveedorSeleccionado"
+    class="fixed inset-0 z-50 flex items-center
+           justify-center bg-[#3B2A1E]/50 p-4"
+    (click)="cerrarModal()">
+
+    <section
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="titulo-confirmacion"
+      class="w-full max-w-md rounded-2xl
+             bg-white p-7 shadow-2xl"
+      (click)="$event.stopPropagation()">
+
+      <p class="text-xs uppercase tracking-widest
+                text-[#B9876D]">
+        Confirmación
+      </p>
+
+      <h2 id="titulo-confirmacion"
+          class="mt-2 font-serif text-2xl text-[#3B2A1E]">
+        {{ modalActivo === 'desactivar'
+          ? '¿Desactivar proveedor?'
+          : '¿Reactivar proveedor?' }}
+      </h2>
+
+      <p class="mt-4 text-sm leading-7 text-[#806D5E]">
+        El proveedor
+        <strong class="text-[#3B2A1E]">
+          {{ proveedorSeleccionado?.nombre }}
+        </strong>
+        cambiará al estado
+        <strong>
+          {{ modalActivo === 'desactivar'
+            ? 'Inactivo'
+            : 'Activo' }}.
+        </strong>
+      </p>
+
+      <p *ngIf="modalActivo === 'desactivar'"
+         class="mt-3 text-sm text-[#806D5E]">
+        Su información permanecerá guardada para
+        conservar el historial.
+      </p>
+
+      <p *ngIf="errorModal"
+         role="alert"
+         class="mt-4 rounded-xl bg-red-50
+                p-4 text-sm text-red-700">
+        {{ errorModal }}
+      </p>
+
+      <div class="mt-7 flex justify-end gap-3">
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          class="rounded-xl border border-[#E3D8C5]
+                 px-5 py-3 text-sm">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          (click)="confirmarCambioEstado()"
+          [disabled]="guardando"
+          class="rounded-xl px-5 py-3 text-sm
+                 font-medium text-white disabled:opacity-40"
+          [ngClass]="modalActivo === 'desactivar'
+            ? 'bg-[#A65B4B] hover:bg-[#8B3D2C]'
+            : 'bg-[#61754F] hover:bg-[#4E603E]'">
+          {{ guardando
+            ? 'Procesando...'
+            : modalActivo === 'desactivar'
+              ? 'Sí, desactivar'
+              : 'Sí, reactivar' }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+</div>

@@ -1,0 +1,188 @@
+<div
+  class="flex min-h-screen items-center justify-center
+         bg-[#F9F8F3] px-5 py-12">
+
+  <div class="w-full max-w-md">
+
+    <!-- LOGOTIPO -->
+
+    <div class="mb-8 text-center">
+
+      <a
+        routerLink="/tienda"
+        class="font-serif text-5xl tracking-widest
+               text-[#3B2A1E]">
+        LUMÉ
+      </a>
+
+      <p
+        class="mt-2 text-xs tracking-[0.3em]
+               text-[#806B59]">
+        LUXURY CANDLES
+      </p>
+
+    </div>
+
+    <!-- TARJETA -->
+
+    <div
+      class="rounded-2xl border border-[#E3D8C5]
+             bg-white p-7 shadow-sm sm:p-10">
+
+      <div class="text-center">
+
+        <p
+          class="text-xs font-semibold uppercase
+                 tracking-[0.25em] text-[#B08469]">
+          BIENVENIDO A LUMÉ
+        </p>
+
+        <h1
+          class="mt-3 font-serif text-3xl
+                 text-[#3B2A1E]">
+          Inicia sesión
+        </h1>
+
+        <p class="mt-3 text-sm text-[#806B59]">
+          Ingresa a tu cuenta para continuar.
+        </p>
+
+      </div>
+
+      <form
+        (ngSubmit)="iniciarSesion()"
+        class="mt-8 space-y-5">
+
+        <!-- CORREO -->
+
+        <div>
+
+          <label
+            for="correo"
+            class="mb-2 block text-sm font-medium
+                   text-[#3B2A1E]">
+            Correo electrónico
+          </label>
+
+          <input
+            id="correo"
+            type="email"
+            name="correo"
+            [(ngModel)]="correo"
+            autocomplete="username"
+            placeholder="correo@ejemplo.com"
+            required
+            class="w-full rounded-lg border
+                   border-[#CBBDA6] bg-[#FDFCF9]
+                   px-4 py-3 text-sm outline-none
+                   focus:border-[#DDA583]">
+
+        </div>
+
+        <!-- CONTRASEÑA -->
+
+        <div>
+
+          <label
+            for="password"
+            class="mb-2 block text-sm font-medium
+                   text-[#3B2A1E]">
+            Contraseña
+          </label>
+
+          <input
+            id="password"
+            [type]="mostrarPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            autocomplete="current-password"
+            placeholder="Ingresa tu contraseña"
+            required
+            class="w-full rounded-lg border
+                   border-[#CBBDA6] bg-[#FDFCF9]
+                   px-4 py-3 text-sm outline-none
+                   focus:border-[#DDA583]">
+
+          <button
+            type="button"
+            (click)="mostrarPassword = !mostrarPassword"
+            class="mt-2 text-xs text-[#806B59]
+                   hover:underline">
+
+            {{ mostrarPassword
+                ? 'Ocultar contraseña'
+                : 'Mostrar contraseña' }}
+
+          </button>
+
+        </div>
+
+        <!-- ERROR -->
+
+        <p
+          *ngIf="error"
+          role="alert"
+          class="rounded-lg bg-red-50 p-3
+                 text-sm text-red-700">
+
+          {{ error }}
+
+        </p>
+
+        <!-- BOTÓN -->
+
+        <button
+          type="submit"
+          [disabled]="cargando"
+          class="w-full rounded-lg bg-[#DDA583]
+                 px-5 py-3 font-semibold
+                 text-[#3B2A1E] transition
+                 hover:bg-[#C99170]
+                 disabled:opacity-60">
+
+          {{ cargando
+              ? 'Iniciando sesión...'
+              : 'Iniciar sesión' }}
+
+        </button>
+
+      </form>
+
+      <!-- REGISTRO -->
+
+      <div
+        class="mt-8 border-t border-[#E3D8C5]
+               pt-6 text-center">
+
+        <p class="text-sm text-[#806B59]">
+          ¿Todavía no tienes una cuenta?
+        </p>
+
+        <a
+          routerLink="/cliente/registro"
+          [queryParams]="{ returnUrl: retornoRegistro }"
+          class="mt-3 inline-block font-semibold
+                 text-[#3B2A1E] underline
+                 underline-offset-4
+                 hover:text-[#B08469]">
+
+          Crear mi cuenta
+
+        </a>
+
+      </div>
+
+    </div>
+
+    <a
+      routerLink="/tienda"
+      class="mt-6 block text-center text-sm
+             text-[#806B59] hover:underline">
+
+      ← Volver a la tienda
+
+    </a>
+
+  </div>
+
+</div>

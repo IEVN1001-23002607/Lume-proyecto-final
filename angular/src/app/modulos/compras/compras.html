@@ -1,0 +1,812 @@
+
+<div class="space-y-6">
+
+  <!-- ENCABEZADO -->
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#B9876D]">
+        LUMÉ · Administración
+      </p>
+      <h1 class="mt-2 font-serif text-3xl text-[#3B2A1E]">
+        Compras y recepción
+      </h1>
+      <p class="mt-2 max-w-2xl text-sm text-[#806D5E]">
+        Registra las compras de materiales, consulta su seguimiento
+        y confirma las recepciones para actualizar el inventario.
+      </p>
+    </div>
+
+    <button type="button"
+      (click)="abrirNuevaCompra()"
+      class="rounded-xl bg-[#3B2A1E] px-5 py-3
+             text-sm font-medium text-white hover:bg-[#654A38]">
+      + Nueva compra
+    </button>
+  </header>
+
+  <!-- INDICADORES -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+    <div class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#806D5E]">Total de compras</p>
+      <p class="mt-2 font-serif text-3xl text-[#3B2A1E]">
+        {{ totalCompras }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#806D5E]">Pendientes</p>
+      <p class="mt-2 font-serif text-3xl text-[#B9876D]">
+        {{ totalPendientes }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#806D5E]">Recibidas</p>
+      <p class="mt-2 font-serif text-3xl text-[#61754F]">
+        {{ totalRecibidas }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#806D5E]">Importe registrado</p>
+      <p class="mt-2 font-serif text-2xl text-[#3B2A1E]">
+        {{ importeCompras | currency:'MXN' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- MENSAJES -->
+  <div *ngIf="mensaje" role="status"
+    class="rounded-xl border border-[#DDE7D4]
+           bg-[#F0F4E9] p-4 text-sm text-[#61754F]">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="error" role="alert"
+    class="rounded-xl border border-red-200
+           bg-red-50 p-4 text-sm text-red-700">
+    {{ error }}
+  </div>
+
+  <!-- HISTORIAL -->
+  <section class="rounded-2xl border border-[#E3D8C5]
+                  bg-white p-5 shadow-sm sm:p-7">
+
+    <div class="mb-6 flex flex-wrap items-center
+                justify-between gap-4">
+      <div>
+        <h2 class="font-serif text-2xl text-[#3B2A1E]">
+          Historial de compras
+        </h2>
+        <p class="mt-1 text-sm text-[#806D5E]">
+          Revisa tus compras y recibe los materiales pendientes.
+        </p>
+      </div>
+
+      <button type="button"
+        (click)="cargarCompras()"
+        [disabled]="cargando || guardando"
+        class="rounded-xl border border-[#E3D8C5]
+               px-4 py-2.5 text-sm text-[#3B2A1E]
+               hover:bg-[#F9F8F3] disabled:opacity-50">
+        {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+      </button>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="mb-5 grid gap-3 md:grid-cols-[1fr_190px_auto]">
+      <div>
+        <label for="buscar-compra"
+          class="mb-2 block text-xs font-medium text-[#806D5E]">
+          Buscar compra
+        </label>
+        <input id="buscar-compra" type="search"
+          [(ngModel)]="busqueda"
+          (ngModelChange)="cambiarFiltros()"
+          placeholder="Folio, proveedor, fecha..."
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 px-4 py-3 text-sm outline-none
+                 focus:border-[#B9876D]">
+      </div>
+
+      <div>
+        <label for="estado-compra"
+          class="mb-2 block text-xs font-medium text-[#806D5E]">
+          Estado
+        </label>
+        <select id="estado-compra"
+          [(ngModel)]="filtroEstado"
+          (ngModelChange)="cambiarFiltros()"
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 bg-white px-4 py-3 text-sm">
+          <option value="Todas">Todas</option>
+          <option value="Pendientes">Pendientes</option>
+          <option value="Recibidas">Recibidas</option>
+        </select>
+      </div>
+
+      <div class="flex items-end">
+        <button type="button"
+          (click)="limpiarFiltros()"
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 px-4 py-3 text-sm text-[#806D5E]
+                 hover:bg-[#F9F8F3]">
+          Limpiar
+        </button>
+      </div>
+    </div>
+
+    <div class="mb-4 flex flex-wrap items-center
+                justify-between gap-3">
+      <span class="text-xs text-[#806D5E]">
+        {{ comprasFiltradas.length }} compras encontradas
+      </span>
+
+      <div class="flex items-center gap-2 text-xs text-[#806D5E]">
+        <label for="limite-compras">Mostrar</label>
+        <select id="limite-compras"
+          [ngModel]="registrosPorPagina"
+          (ngModelChange)="cambiarLimite(+$event)"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-3 py-2 text-sm">
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+        </select>
+      </div>
+    </div>
+
+    <div *ngIf="cargando"
+      class="py-12 text-center text-sm text-[#806D5E]">
+      Cargando compras...
+    </div>
+
+    <div *ngIf="!cargando" class="overflow-x-auto">
+      <table class="w-full min-w-[760px] text-left text-sm">
+        <thead class="border-b border-[#E3D8C5]
+                      bg-[#F9F8F3] text-xs uppercase
+                      tracking-wide text-[#806D5E]">
+          <tr>
+            <th class="px-4 py-4">Folio</th>
+            <th class="px-4 py-4">Proveedor</th>
+            <th class="px-4 py-4">Fecha</th>
+            <th class="px-4 py-4">Total</th>
+            <th class="px-4 py-4">Estado</th>
+            <th class="px-4 py-4 text-right">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let compra of comprasPaginadas"
+            class="border-b border-[#F1EAE0]
+                   transition hover:bg-[#FCFAF7]">
+
+            <td class="px-4 py-4 font-medium text-[#3B2A1E]">
+              {{ compra.folio }}
+            </td>
+
+            <td class="px-4 py-4 text-[#806D5E]">
+              {{ compra.proveedor || '—' }}
+            </td>
+
+            <td class="px-4 py-4 text-[#806D5E]">
+              {{ compra.fecha_compra || '—' }}
+            </td>
+
+            <td class="px-4 py-4 font-medium text-[#3B2A1E]">
+              {{ compra.total | currency:'MXN' }}
+            </td>
+
+            <td class="px-4 py-4">
+              <span class="inline-flex rounded-full px-3 py-1
+                           text-xs font-medium"
+                [ngClass]="esPendiente(compra)
+                  ? 'bg-[#FFF2DE] text-[#956A43]'
+                  : esRecibida(compra)
+                    ? 'bg-[#F0F4E9] text-[#61754F]'
+                    : 'bg-[#F1EAE0] text-[#806D5E]'">
+                {{ compra.estado }}
+              </span>
+            </td>
+
+            <td class="px-4 py-4">
+              <div class="flex justify-end gap-2">
+                <button type="button"
+                  (click)="abrirDetalle(compra)"
+                  class="rounded-lg border border-[#E3D8C5]
+                         px-3 py-2 text-xs text-[#3B2A1E]
+                         hover:bg-[#F9F8F3]">
+                  Ver
+                </button>
+
+                <button *ngIf="esPendiente(compra)"
+                  type="button"
+                  (click)="abrirRecepcion(compra)"
+                  class="rounded-lg bg-[#3B2A1E]
+                         px-3 py-2 text-xs text-white
+                         hover:bg-[#654A38]">
+                  Recibir
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="comprasPaginadas.length === 0">
+            <td colspan="6"
+              class="px-4 py-12 text-center text-[#806D5E]">
+              No se encontraron compras.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <div *ngIf="!cargando && comprasFiltradas.length > 0"
+      class="mt-5 flex flex-wrap items-center
+             justify-between gap-4 border-t
+             border-[#EEE6DC] pt-5">
+      <p class="text-xs text-[#806D5E]">
+        Mostrando {{ registroInicio }} a {{ registroFin }}
+        de {{ comprasFiltradas.length }}
+      </p>
+
+      <div class="flex items-center gap-3">
+        <button type="button"
+          (click)="paginaAnterior()"
+          [disabled]="paginaVisible === 1"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-4 py-2 text-sm disabled:opacity-40">
+          Anterior
+        </button>
+
+        <span class="text-sm text-[#3B2A1E]">
+          {{ paginaVisible }} / {{ totalPaginas }}
+        </span>
+
+        <button type="button"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaVisible >= totalPaginas"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-4 py-2 text-sm disabled:opacity-40">
+          Siguiente
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL NUEVA COMPRA -->
+  <div *ngIf="modalActivo === 'nueva'"
+    class="fixed inset-0 z-50 flex items-center
+           justify-center bg-[#3B2A1E]/55 p-3 sm:p-5"
+    (click)="cerrarModal()">
+
+    <section role="dialog" aria-modal="true"
+      aria-labelledby="titulo-nueva-compra"
+      class="flex max-h-[94vh] w-full max-w-4xl
+             flex-col overflow-hidden rounded-2xl
+             bg-white shadow-2xl"
+      (click)="$event.stopPropagation()">
+
+      <div class="flex shrink-0 items-center justify-between
+                  border-b border-[#EEE6DC]
+                  bg-[#F9F8F3] px-5 py-4 sm:px-7">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Abastecimiento
+          </p>
+          <h2 id="titulo-nueva-compra"
+            class="mt-1 font-serif text-2xl text-[#3B2A1E]">
+            Registrar nueva compra
+          </h2>
+        </div>
+
+        <button type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar"
+          class="text-2xl text-[#806D5E]">
+          ×
+        </button>
+      </div>
+
+      <form #formCompra="ngForm"
+        (ngSubmit)="guardarCompra()"
+        class="flex min-h-0 flex-col overflow-hidden">
+
+        <div class="space-y-7 overflow-y-auto p-5 sm:p-7">
+
+          <div class="rounded-xl border border-[#E3D8C5]
+                      bg-[#F9F8F3] p-4 text-sm text-[#806D5E]">
+            La compra se registrará como pendiente.
+            El inventario aumentará únicamente cuando confirmes
+            la recepción de los materiales.
+          </div>
+
+          <div>
+            <h3 class="mb-4 font-medium text-[#3B2A1E]">
+              1. Información de la compra
+            </h3>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="compra-proveedor"
+                  class="mb-2 block text-sm font-medium">
+                  Proveedor *
+                </label>
+                <select id="compra-proveedor"
+                  name="proveedor_id"
+                  required
+                  [(ngModel)]="formulario.proveedor_id"
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+                  <option [ngValue]="null">Selecciona un proveedor</option>
+                  <option *ngFor="let p of proveedores"
+                    [ngValue]="p.idproveedor">
+                    {{ p.nombre }}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label for="compra-responsable"
+                  class="mb-2 block text-sm font-medium">
+                  ID del usuario responsable *
+                </label>
+                <input id="compra-responsable"
+                  name="usuario_id"
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  [(ngModel)]="formulario.usuario_id"
+                  placeholder="Ej. 1"
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+              </div>
+            </div>
+          </div>
+
+          <!-- MATERIALES -->
+          <div>
+            <div class="mb-4 flex flex-wrap items-center
+                        justify-between gap-3">
+              <div>
+                <h3 class="font-medium text-[#3B2A1E]">
+                  2. Materiales de la compra
+                </h3>
+                <p class="mt-1 text-xs text-[#806D5E]">
+                  Agrega los materiales, cantidades y precios.
+                </p>
+              </div>
+
+              <button type="button"
+                (click)="agregarMaterial()"
+                [disabled]="cargandoCatalogos"
+                class="rounded-xl border border-[#D8CABC]
+                       px-4 py-2.5 text-sm text-[#3B2A1E]
+                       hover:bg-[#EDE3D3]">
+                + Agregar material
+              </button>
+            </div>
+
+            <p *ngIf="cargandoCatalogos"
+              class="mb-3 text-sm text-[#806D5E]">
+              Cargando proveedores y materiales...
+            </p>
+
+            <div class="space-y-4">
+              <div *ngFor="let d of formulario.detalles; let i = index"
+                class="rounded-xl border border-[#E3D8C5]
+                       bg-[#FCFAF7] p-4">
+
+                <div class="mb-4 flex items-center justify-between">
+                  <span class="text-sm font-medium text-[#3B2A1E]">
+                    Material {{ i + 1 }}
+                  </span>
+
+                  <button type="button"
+                    (click)="quitarMaterial(i)"
+                    [disabled]="formulario.detalles.length === 1"
+                    class="text-xs text-red-700
+                           disabled:opacity-30">
+                    Quitar
+                  </button>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+
+                  <div class="lg:col-span-2">
+                    <label [for]="'material-' + i"
+                      class="mb-2 block text-xs text-[#806D5E]">
+                      Material *
+                    </label>
+                    <select [id]="'material-' + i"
+                      [name]="'material_id_' + i"
+                      required
+                      [(ngModel)]="d.material_id"
+                      class="w-full rounded-lg border border-[#E3D8C5]
+                             bg-white px-3 py-3 text-sm">
+                      <option [ngValue]="null">
+                        Selecciona un material
+                      </option>
+                      <option *ngFor="let m of materiales"
+                        [ngValue]="m.idmaterial">
+                        {{ m.nombre }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label [for]="'cantidad-' + i"
+                      class="mb-2 block text-xs text-[#806D5E]">
+                      Cantidad *
+                    </label>
+                    <input [id]="'cantidad-' + i"
+                      [name]="'cantidad_' + i"
+                      type="number"
+                      min="0.001"
+                      step="0.001"
+                      required
+                      [(ngModel)]="d.cantidad"
+                      class="w-full rounded-lg border border-[#E3D8C5]
+                             bg-white px-3 py-3 text-sm">
+                  </div>
+
+                  <div>
+                    <label [for]="'unidad-' + i"
+                      class="mb-2 block text-xs text-[#806D5E]">
+                      Unidad *
+                    </label>
+                    <select [id]="'unidad-' + i"
+                      [name]="'unidad_' + i"
+                      required
+                      [(ngModel)]="d.unidad"
+                      class="w-full rounded-lg border border-[#E3D8C5]
+                             bg-white px-3 py-3 text-sm">
+                      <option value="">Seleccionar</option>
+                      <option *ngFor="let unidad of unidades"
+                        [value]="unidad">
+                        {{ unidad }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <div class="sm:col-span-2">
+                    <label [for]="'precio-' + i"
+                      class="mb-2 block text-xs text-[#806D5E]">
+                      Precio por unidad (MXN) *
+                    </label>
+                    <input [id]="'precio-' + i"
+                      [name]="'precio_' + i"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      required
+                      [(ngModel)]="d.precio_unitario"
+                      class="w-full rounded-lg border border-[#E3D8C5]
+                             bg-white px-3 py-3 text-sm">
+                  </div>
+
+                  <div class="flex items-end sm:col-span-2">
+                    <div class="w-full rounded-lg bg-[#EDE3D3]
+                                px-4 py-3">
+                      <p class="text-xs text-[#806D5E]">
+                        Importe del material
+                      </p>
+                      <p class="mt-1 font-medium text-[#3B2A1E]">
+                        {{ (d.cantidad || 0) *
+                           (d.precio_unitario || 0)
+                           | currency:'MXN' }}
+                      </p>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ENVÍO Y OBSERVACIONES -->
+          <div>
+            <h3 class="mb-4 font-medium text-[#3B2A1E]">
+              3. Información adicional
+            </h3>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="costo-envio"
+                  class="mb-2 block text-sm font-medium">
+                  Costo de envío (MXN)
+                </label>
+                <input id="costo-envio"
+                  name="costo_envio"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  [(ngModel)]="formulario.costo_envio"
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+              </div>
+
+              <div class="rounded-xl bg-[#F9F8F3] p-4">
+                <div class="flex justify-between text-sm text-[#806D5E]">
+                  <span>Subtotal</span>
+                  <span>{{ subtotalCompra | currency:'MXN' }}</span>
+                </div>
+                <div class="mt-2 flex justify-between text-sm text-[#806D5E]">
+                  <span>Envío</span>
+                  <span>
+                    {{ formulario.costo_envio || 0 | currency:'MXN' }}
+                  </span>
+                </div>
+                <div class="mt-3 flex justify-between
+                            border-t border-[#E3D8C5] pt-3">
+                  <strong class="text-[#3B2A1E]">Total estimado</strong>
+                  <strong class="text-[#3B2A1E]">
+                    {{ totalCompra | currency:'MXN' }}
+                  </strong>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="observaciones-compra"
+                  class="mb-2 block text-sm font-medium">
+                  Observaciones
+                </label>
+                <textarea id="observaciones-compra"
+                  name="observaciones"
+                  rows="3"
+                  [(ngModel)]="formulario.observaciones"
+                  placeholder="Notas, condiciones o referencias de la compra..."
+                  class="w-full rounded-xl border border-[#E3D8C5]
+                         bg-[#F9F8F3] px-4 py-3 text-sm">
+                </textarea>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="errorModal" role="alert"
+            class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+            {{ errorModal }}
+          </div>
+        </div>
+
+        <!-- ACCIONES FIJAS -->
+        <div class="flex shrink-0 items-center justify-between
+                    gap-3 border-t border-[#EEE6DC]
+                    bg-white px-5 py-4 sm:px-7">
+
+          <div class="hidden sm:block">
+            <p class="text-xs text-[#806D5E]">Total estimado</p>
+            <p class="font-serif text-xl text-[#3B2A1E]">
+              {{ totalCompra | currency:'MXN' }}
+            </p>
+          </div>
+
+          <div class="ml-auto flex gap-3">
+            <button type="button"
+              (click)="cerrarModal()"
+              [disabled]="guardando"
+              class="rounded-xl border border-[#E3D8C5]
+                     px-5 py-3 text-sm text-[#3B2A1E]">
+              Cancelar
+            </button>
+
+            <button type="submit"
+              [disabled]="guardando || cargandoCatalogos ||
+                          formCompra.invalid"
+              class="rounded-xl bg-[#3B2A1E]
+                     px-5 py-3 text-sm font-medium text-white
+                     hover:bg-[#654A38] disabled:opacity-40">
+              {{ guardando ? 'Guardando...' : 'Registrar compra' }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- MODAL CONFIRMAR RECEPCIÓN -->
+  <div *ngIf="modalActivo === 'recepcion' && compraSeleccionada"
+    class="fixed inset-0 z-50 flex items-center
+           justify-center bg-[#3B2A1E]/55 p-4"
+    (click)="cerrarModal()">
+
+    <section role="dialog" aria-modal="true"
+      aria-labelledby="titulo-recepcion"
+      class="max-h-[90vh] w-full max-w-lg overflow-y-auto
+             rounded-2xl bg-white p-6 shadow-2xl sm:p-7"
+      (click)="$event.stopPropagation()">
+
+      <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+        Recepción de materiales
+      </p>
+
+      <h2 id="titulo-recepcion"
+        class="mt-2 font-serif text-2xl text-[#3B2A1E]">
+        Confirmar recepción
+      </h2>
+
+      <div class="mt-5 rounded-xl bg-[#F9F8F3] p-4">
+        <div class="grid gap-3 text-sm sm:grid-cols-2">
+          <p>
+            <span class="block text-xs text-[#806D5E]">Compra</span>
+            <strong>{{ compraSeleccionada.folio }}</strong>
+          </p>
+          <p>
+            <span class="block text-xs text-[#806D5E]">Proveedor</span>
+            <strong>{{ compraSeleccionada.proveedor }}</strong>
+          </p>
+          <p>
+            <span class="block text-xs text-[#806D5E]">Total</span>
+            <strong>
+              {{ compraSeleccionada.total | currency:'MXN' }}
+            </strong>
+          </p>
+          <p>
+            <span class="block text-xs text-[#806D5E]">Estado</span>
+            <strong>{{ compraSeleccionada.estado }}</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-4 rounded-xl border border-[#E3D8C5]
+                  bg-[#FFF9EE] p-4 text-sm text-[#956A43]">
+        Confirma únicamente si recibiste todos los materiales
+        de esta compra. Esta acción actualizará las existencias
+        del inventario de materias primas.
+      </div>
+
+      <form #formRecepcion="ngForm"
+        (ngSubmit)="confirmarRecepcion()"
+        class="mt-5 space-y-4">
+
+        <div>
+          <label for="usuario-recepcion"
+            class="mb-2 block text-sm font-medium text-[#3B2A1E]">
+            ID del usuario que recibe *
+          </label>
+          <input id="usuario-recepcion"
+            name="usuario_id"
+            type="number"
+            min="1"
+            step="1"
+            required
+            [(ngModel)]="recepcion.usuario_id"
+            placeholder="Ej. 1"
+            class="w-full rounded-xl border border-[#E3D8C5]
+                   bg-[#F9F8F3] px-4 py-3 text-sm">
+        </div>
+
+        <div>
+          <label for="observaciones-recepcion"
+            class="mb-2 block text-sm font-medium text-[#3B2A1E]">
+            Observaciones de recepción
+          </label>
+          <textarea id="observaciones-recepcion"
+            name="observaciones"
+            rows="3"
+            [(ngModel)]="recepcion.observaciones"
+            placeholder="Ej. Materiales recibidos en buen estado..."
+            class="w-full rounded-xl border border-[#E3D8C5]
+                   bg-[#F9F8F3] px-4 py-3 text-sm">
+          </textarea>
+        </div>
+
+        <p *ngIf="errorModal" role="alert"
+          class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+          {{ errorModal }}
+        </p>
+
+        <div class="flex justify-end gap-3 border-t
+                    border-[#EEE6DC] pt-5">
+          <button type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="rounded-xl border border-[#E3D8C5]
+                   px-5 py-3 text-sm">
+            Cancelar
+          </button>
+
+          <button type="submit"
+            [disabled]="guardando || formRecepcion.invalid"
+            class="rounded-xl bg-[#61754F] px-5 py-3
+                   text-sm font-medium text-white
+                   hover:bg-[#4E603E] disabled:opacity-40">
+            {{ guardando ? 'Confirmando...' : 'Confirmar recepción' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- MODAL RESUMEN DE COMPRA -->
+  <div *ngIf="modalActivo === 'detalle' && compraSeleccionada"
+    class="fixed inset-0 z-50 flex items-center
+           justify-center bg-[#3B2A1E]/55 p-4"
+    (click)="cerrarModal()">
+
+    <section role="dialog" aria-modal="true"
+      aria-labelledby="titulo-detalle-compra"
+      class="w-full max-w-lg rounded-2xl bg-white
+             p-6 shadow-2xl sm:p-7"
+      (click)="$event.stopPropagation()">
+
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-widest
+                    text-[#B9876D]">
+            Información de compra
+          </p>
+          <h2 id="titulo-detalle-compra"
+            class="mt-2 font-serif text-2xl text-[#3B2A1E]">
+            {{ compraSeleccionada.folio }}
+          </h2>
+        </div>
+
+        <button type="button"
+          (click)="cerrarModal()"
+          aria-label="Cerrar"
+          class="text-2xl text-[#806D5E]">
+          ×
+        </button>
+      </div>
+
+      <dl class="mt-6 divide-y divide-[#EEE6DC] text-sm">
+        <div class="flex justify-between gap-4 py-3">
+          <dt class="text-[#806D5E]">Proveedor</dt>
+          <dd class="font-medium text-[#3B2A1E]">
+            {{ compraSeleccionada.proveedor }}
+          </dd>
+        </div>
+        <div class="flex justify-between gap-4 py-3">
+          <dt class="text-[#806D5E]">Fecha</dt>
+          <dd>{{ compraSeleccionada.fecha_compra }}</dd>
+        </div>
+        <div class="flex justify-between gap-4 py-3">
+          <dt class="text-[#806D5E]">Estado</dt>
+          <dd>{{ compraSeleccionada.estado }}</dd>
+        </div>
+        <div class="flex justify-between gap-4 py-3">
+          <dt class="text-[#806D5E]">Total</dt>
+          <dd class="font-semibold text-[#3B2A1E]">
+            {{ compraSeleccionada.total | currency:'MXN' }}
+          </dd>
+        </div>
+      </dl>
+
+      <div *ngIf="compraSeleccionada.observaciones"
+        class="mt-4 rounded-xl bg-[#F9F8F3] p-4">
+        <p class="text-xs text-[#806D5E]">Observaciones</p>
+        <p class="mt-2 whitespace-pre-wrap text-sm text-[#3B2A1E]">
+          {{ compraSeleccionada.observaciones }}
+        </p>
+      </div>
+
+      <p class="mt-4 text-xs text-[#806D5E]">
+        Este resumen utiliza la información disponible en
+        el historial de compras.
+      </p>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button"
+          (click)="cerrarModal()"
+          class="rounded-xl border border-[#E3D8C5]
+                 px-5 py-3 text-sm">
+          Cerrar
+        </button>
+
+        <button *ngIf="esPendiente(compraSeleccionada)"
+          type="button"
+          (click)="abrirRecepcion(compraSeleccionada!)"
+          class="rounded-xl bg-[#3B2A1E]
+                 px-5 py-3 text-sm text-white">
+          Recibir materiales
+        </button>
+      </div>
+    </section>
+  </div>
+
+</div>

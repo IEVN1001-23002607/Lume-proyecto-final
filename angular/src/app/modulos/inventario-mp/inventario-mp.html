@@ -1,0 +1,684 @@
+
+<div class="space-y-6">
+
+  <!-- ENCABEZADO -->
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#B9876D]">
+        LUMÉ · Administración
+      </p>
+
+      <h1 class="mt-2 font-serif text-3xl text-[#3B2A1E]">
+        {{ titulo }}
+      </h1>
+
+      <p class="mt-2 max-w-2xl text-sm text-[#806D5E]">
+        {{ descripcion }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="abrirRegistrar()"
+      class="rounded-xl bg-[#3B2A1E] px-5 py-3
+             text-sm font-medium text-white
+             hover:bg-[#654A38]">
+      + Nuevo insumo
+    </button>
+  </header>
+
+  <!-- INDICADORES -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+    <div class="rounded-2xl border border-[#E3D8C5]
+                bg-white p-5">
+      <p class="text-sm text-[#806D5E]">
+        Materiales registrados
+      </p>
+      <p class="mt-2 font-serif text-3xl text-[#3B2A1E]">
+        {{ totalMateriales }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5]
+                bg-white p-5">
+      <p class="text-sm text-[#806D5E]">
+        Con existencias
+      </p>
+      <p class="mt-2 font-serif text-3xl text-[#61754F]">
+        {{ materialesDisponibles }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5]
+                bg-white p-5">
+      <p class="text-sm text-[#806D5E]">
+        Bajo mínimo
+      </p>
+      <p class="mt-2 font-serif text-3xl text-[#B9876D]">
+        {{ materialesBajoMinimo }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3D8C5]
+                bg-white p-5">
+      <p class="text-sm text-[#806D5E]">
+        Agotados
+      </p>
+      <p class="mt-2 font-serif text-3xl text-[#A65B4B]">
+        {{ materialesAgotados }}
+      </p>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIONES -->
+  <div
+    *ngIf="mensaje"
+    role="status"
+    class="rounded-xl border border-[#DDE7D4]
+           bg-[#F0F4E9] p-4 text-sm text-[#61754F]">
+    {{ mensaje }}
+  </div>
+
+  <div
+    *ngIf="error"
+    role="alert"
+    class="rounded-xl border border-red-200
+           bg-red-50 p-4 text-sm text-red-700">
+    {{ error }}
+  </div>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <section class="rounded-2xl border border-[#E3D8C5]
+                  bg-white p-5 shadow-sm sm:p-7">
+
+    <div class="mb-6 flex flex-wrap items-start
+                justify-between gap-4">
+      <div>
+        <h2 class="font-serif text-2xl text-[#3B2A1E]">
+          Control de inventario
+        </h2>
+        <p class="mt-1 text-sm text-[#806D5E]">
+          Consulta materiales, movimientos y alertas.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        (click)="actualizarVista()"
+        [disabled]="cargando"
+        class="rounded-xl border border-[#E3D8C5]
+               px-4 py-2.5 text-sm text-[#3B2A1E]
+               hover:bg-[#F9F8F3] disabled:opacity-40">
+        {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+      </button>
+    </div>
+
+    <!-- PESTAÑAS -->
+    <div class="mb-6 flex flex-wrap gap-2
+                border-b border-[#EEE6DC] pb-4">
+
+      <button type="button"
+        (click)="cambiarPestana('materiales')"
+        class="rounded-xl px-5 py-2.5 text-sm font-medium"
+        [ngClass]="pestanaActiva === 'materiales'
+          ? 'bg-[#3B2A1E] text-white'
+          : 'bg-[#F9F8F3] text-[#806D5E]'">
+        Materiales
+      </button>
+
+      <button type="button"
+        (click)="cambiarPestana('movimientos')"
+        class="rounded-xl px-5 py-2.5 text-sm font-medium"
+        [ngClass]="pestanaActiva === 'movimientos'
+          ? 'bg-[#3B2A1E] text-white'
+          : 'bg-[#F9F8F3] text-[#806D5E]'">
+        Movimientos
+      </button>
+
+      <button type="button"
+        (click)="cambiarPestana('alertas')"
+        class="rounded-xl px-5 py-2.5 text-sm font-medium"
+        [ngClass]="pestanaActiva === 'alertas'
+          ? 'bg-[#3B2A1E] text-white'
+          : 'bg-[#F9F8F3] text-[#806D5E]'">
+        Alertas
+        <span *ngIf="materialesBajoMinimo > 0"
+          class="ml-1 rounded-full bg-[#DDA583]
+                 px-2 py-0.5 text-xs text-[#3B2A1E]">
+          {{ materialesBajoMinimo }}
+        </span>
+      </button>
+    </div>
+
+    <!-- BUSCADOR -->
+    <div class="mb-5 grid gap-3"
+      [ngClass]="pestanaActiva === 'materiales'
+        ? 'md:grid-cols-[1fr_200px_auto]'
+        : 'md:grid-cols-[1fr_auto]'">
+
+      <div>
+        <label for="buscar-inventario"
+          class="mb-2 block text-xs font-medium text-[#806D5E]">
+          Buscar
+        </label>
+        <input id="buscar-inventario"
+          type="search"
+          [(ngModel)]="busqueda"
+          (ngModelChange)="cambiarFiltros()"
+          placeholder="Buscar en los registros..."
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 px-4 py-3 text-sm outline-none
+                 focus:border-[#B9876D]">
+      </div>
+
+      <div *ngIf="pestanaActiva === 'materiales'">
+        <label for="categoria-inventario"
+          class="mb-2 block text-xs font-medium text-[#806D5E]">
+          Categoría
+        </label>
+        <select id="categoria-inventario"
+          [(ngModel)]="filtroCategoria"
+          (ngModelChange)="cambiarFiltros()"
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 bg-white px-4 py-3 text-sm">
+          <option value="Todas">Todas</option>
+          <option *ngFor="let categoria of categorias"
+            [value]="categoria">
+            {{ categoria }}
+          </option>
+        </select>
+      </div>
+
+      <div class="flex items-end">
+        <button type="button"
+          (click)="limpiarFiltros()"
+          class="w-full rounded-xl border border-[#E3D8C5]
+                 px-4 py-3 text-sm text-[#806D5E]">
+          Limpiar
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTADOR Y LÍMITE -->
+    <div class="mb-4 flex flex-wrap items-center
+                justify-between gap-3">
+      <p class="text-xs text-[#806D5E]">
+        {{ totalRegistros }} registros encontrados
+      </p>
+
+      <div class="flex items-center gap-2 text-xs text-[#806D5E]">
+        <label for="limite-inventario">Mostrar</label>
+        <select id="limite-inventario"
+          [ngModel]="registrosPorPagina"
+          (ngModelChange)="cambiarLimite(+$event)"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-3 py-2 text-sm">
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+        </select>
+      </div>
+    </div>
+
+    <div *ngIf="cargando"
+      class="py-12 text-center text-sm text-[#806D5E]">
+      Cargando registros...
+    </div>
+
+    <!-- TABLA DE MATERIALES -->
+    <div *ngIf="!cargando && pestanaActiva === 'materiales'"
+      class="overflow-x-auto">
+
+      <table class="w-full min-w-[760px] text-left text-sm">
+        <thead class="border-b border-[#E3D8C5]
+                      bg-[#F9F8F3] text-xs uppercase
+                      tracking-wide text-[#806D5E]">
+          <tr>
+            <th class="px-4 py-4">Material</th>
+            <th class="px-4 py-4">Categoría</th>
+            <th class="px-4 py-4">Existencia</th>
+            <th class="px-4 py-4">Stock mínimo</th>
+            <th class="px-4 py-4">Estado</th>
+            <th class="px-4 py-4 text-right">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let m of materialesPaginados"
+            class="border-b border-[#F1EAE0]
+                   hover:bg-[#FCFAF7]">
+
+            <td class="px-4 py-4 font-medium text-[#3B2A1E]">
+              {{ m.nombre }}
+            </td>
+
+            <td class="px-4 py-4 text-[#806D5E]">
+              {{ m.categoria }}
+            </td>
+
+            <td class="px-4 py-4">
+              <span class="font-semibold"
+                [ngClass]="estaAgotado(m)
+                  ? 'text-red-700'
+                  : estaBajoMinimo(m)
+                    ? 'text-amber-700'
+                    : 'text-[#61754F]'">
+                {{ m.existencia | number:'1.0-3' }}
+                {{ m.unidad_base }}
+              </span>
+            </td>
+
+            <td class="px-4 py-4 text-[#806D5E]">
+              {{ m.stock_minimo | number:'1.0-3' }}
+              {{ m.unidad_base }}
+            </td>
+
+            <td class="px-4 py-4">
+              <span class="rounded-full px-3 py-1 text-xs"
+                [ngClass]="estaAgotado(m)
+                  ? 'bg-red-50 text-red-700'
+                  : estaBajoMinimo(m)
+                    ? 'bg-[#FFF2DE] text-[#956A43]'
+                    : 'bg-[#F0F4E9] text-[#61754F]'">
+                {{ estaAgotado(m)
+                  ? 'Agotado'
+                  : estaBajoMinimo(m)
+                    ? 'Bajo mínimo'
+                    : 'Disponible' }}
+              </span>
+            </td>
+
+            <td class="px-4 py-4 text-right">
+              <button type="button"
+                (click)="abrirDetalle(m)"
+                class="rounded-lg border border-[#E3D8C5]
+                       px-4 py-2 text-xs text-[#3B2A1E]
+                       hover:bg-[#EDE3D3]">
+                Ver detalle
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="materialesPaginados.length === 0">
+            <td colspan="6"
+              class="px-4 py-12 text-center text-[#806D5E]">
+              No se encontraron materiales.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TABLA DE MOVIMIENTOS -->
+    <div *ngIf="!cargando && pestanaActiva === 'movimientos'"
+      class="overflow-x-auto">
+
+      <table class="w-full min-w-[600px] text-left text-sm">
+        <thead class="border-b border-[#E3D8C5]
+                      bg-[#F9F8F3] text-xs uppercase
+                      text-[#806D5E]">
+          <tr>
+            <th class="px-4 py-4">Material</th>
+            <th class="px-4 py-4">Movimiento</th>
+            <th class="px-4 py-4">Cantidad</th>
+            <th class="px-4 py-4">Fecha</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let mov of movimientosPaginados"
+            class="border-b border-[#F1EAE0]">
+            <td class="px-4 py-4 font-medium text-[#3B2A1E]">
+              {{ mov.material }}
+            </td>
+            <td class="px-4 py-4 text-[#806D5E]">
+              {{ mov.tipo }}
+            </td>
+            <td class="px-4 py-4">
+              {{ mov.cantidad | number:'1.0-3' }}
+            </td>
+            <td class="px-4 py-4 text-[#806D5E]">
+              {{ mov.fecha }}
+            </td>
+          </tr>
+
+          <tr *ngIf="movimientosPaginados.length === 0">
+            <td colspan="4"
+              class="px-4 py-12 text-center text-[#806D5E]">
+              No se encontraron movimientos.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TABLA DE ALERTAS -->
+    <div *ngIf="!cargando && pestanaActiva === 'alertas'"
+      class="overflow-x-auto">
+
+      <table class="w-full min-w-[600px] text-left text-sm">
+        <thead class="border-b border-[#E3D8C5]
+                      bg-[#F9F8F3] text-xs uppercase
+                      text-[#806D5E]">
+          <tr>
+            <th class="px-4 py-4">Material</th>
+            <th class="px-4 py-4">Existencia</th>
+            <th class="px-4 py-4">Stock mínimo</th>
+            <th class="px-4 py-4">Estado</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let alerta of alertasPaginadas"
+            class="border-b border-[#F1EAE0]">
+            <td class="px-4 py-4 font-medium text-[#3B2A1E]">
+              {{ alerta.nombre }}
+            </td>
+            <td class="px-4 py-4 text-[#A65B4B]">
+              {{ alerta.existencia | number:'1.0-3' }}
+            </td>
+            <td class="px-4 py-4 text-[#806D5E]">
+              {{ alerta.stock_minimo | number:'1.0-3' }}
+            </td>
+            <td class="px-4 py-4">
+              <span class="rounded-full bg-[#FFF2DE]
+                           px-3 py-1 text-xs text-[#956A43]">
+                {{ alerta.estado }}
+              </span>
+            </td>
+          </tr>
+
+          <tr *ngIf="alertasPaginadas.length === 0">
+            <td colspan="4"
+              class="px-4 py-12 text-center text-[#806D5E]">
+              No hay alertas registradas.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <div *ngIf="!cargando && totalRegistros > 0"
+      class="mt-5 flex flex-wrap items-center
+             justify-between gap-4 border-t
+             border-[#EEE6DC] pt-5">
+
+      <p class="text-xs text-[#806D5E]">
+        Mostrando {{ registroInicio }} a {{ registroFin }}
+        de {{ totalRegistros }}
+      </p>
+
+      <div class="flex items-center gap-3">
+        <button type="button"
+          (click)="paginaAnterior()"
+          [disabled]="paginaVisible === 1"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-4 py-2 text-sm disabled:opacity-40">
+          Anterior
+        </button>
+
+        <span class="text-sm text-[#3B2A1E]">
+          {{ paginaVisible }} / {{ totalPaginas }}
+        </span>
+
+        <button type="button"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaVisible >= totalPaginas"
+          class="rounded-lg border border-[#E3D8C5]
+                 px-4 py-2 text-sm disabled:opacity-40">
+          Siguiente
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL REGISTRAR INSUMO -->
+  <div *ngIf="modalActivo === 'registrar'"
+    class="fixed inset-0 z-50 flex items-center
+           justify-center bg-[#3B2A1E]/55 p-4"
+    (click)="cerrarModal()">
+
+    <section role="dialog" aria-modal="true"
+      aria-labelledby="titulo-registro-material"
+      class="flex max-h-[90vh] w-full max-w-xl
+             flex-col overflow-hidden rounded-2xl
+             bg-white shadow-2xl"
+      (click)="$event.stopPropagation()">
+
+      <div class="flex shrink-0 items-center justify-between
+                  border-b border-[#EEE6DC]
+                  bg-[#F9F8F3] p-5 sm:px-7">
+
+        <div>
+          <p class="text-xs uppercase tracking-widest
+                    text-[#B9876D]">
+            LUMÉ · Inventario
+          </p>
+          <h2 id="titulo-registro-material"
+            class="mt-1 font-serif text-2xl text-[#3B2A1E]">
+            Registrar nuevo insumo
+          </h2>
+        </div>
+
+        <button type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar"
+          class="text-2xl text-[#806D5E]">
+          ×
+        </button>
+      </div>
+
+      <form #formMaterial="ngForm"
+        (ngSubmit)="guardarMaterial()"
+        class="flex min-h-0 flex-col overflow-hidden">
+
+        <div class="space-y-5 overflow-y-auto p-5 sm:p-7">
+
+          <div class="rounded-xl bg-[#F9F8F3]
+                      p-4 text-sm text-[#806D5E]">
+            Registra el insumo y su nivel mínimo.
+            Las existencias aumentarán cuando confirmes
+            una recepción de compra.
+          </div>
+
+          <div>
+            <label for="material-nombre"
+              class="mb-2 block text-sm font-medium text-[#3B2A1E]">
+              Nombre del material *
+            </label>
+            <input id="material-nombre"
+              name="nombre"
+              type="text"
+              required
+              [(ngModel)]="formulario.nombre"
+              placeholder="Ej. Cera de soya"
+              class="w-full rounded-xl border border-[#E3D8C5]
+                     bg-[#F9F8F3] px-4 py-3 text-sm">
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="material-categoria"
+                class="mb-2 block text-sm font-medium text-[#3B2A1E]">
+                Categoría *
+              </label>
+              <select id="material-categoria"
+                name="categoria"
+                required
+                [(ngModel)]="formulario.categoria"
+                class="w-full rounded-xl border border-[#E3D8C5]
+                       bg-[#F9F8F3] px-4 py-3 text-sm">
+                <option value="">Selecciona una categoría</option>
+                <option *ngFor="let categoria of categorias"
+                  [value]="categoria">
+                  {{ categoria }}
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label for="material-unidad"
+                class="mb-2 block text-sm font-medium text-[#3B2A1E]">
+                Unidad de medida *
+              </label>
+              <select id="material-unidad"
+                name="unidad_medida"
+                required
+                [(ngModel)]="formulario.unidad_medida"
+                class="w-full rounded-xl border border-[#E3D8C5]
+                       bg-[#F9F8F3] px-4 py-3 text-sm">
+                <option value="">Selecciona una unidad</option>
+                <option *ngFor="let unidad of unidades"
+                  [value]="unidad">
+                  {{ unidad }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="material-stock"
+              class="mb-2 block text-sm font-medium text-[#3B2A1E]">
+              Stock mínimo *
+            </label>
+            <input id="material-stock"
+              name="stock_minimo"
+              type="number"
+              min="0"
+              step="0.001"
+              required
+              [(ngModel)]="formulario.stock_minimo"
+              placeholder="Ej. 500"
+              class="w-full rounded-xl border border-[#E3D8C5]
+                     bg-[#F9F8F3] px-4 py-3 text-sm">
+
+            <p class="mt-2 text-xs text-[#806D5E]">
+              Ingresa el mínimo según la unidad base que
+              utiliza tu inventario.
+            </p>
+          </div>
+
+          <div *ngIf="errorModal" role="alert"
+            class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+            {{ errorModal }}
+          </div>
+        </div>
+
+        <div class="flex shrink-0 justify-end gap-3
+                    border-t border-[#EEE6DC]
+                    bg-white p-5 sm:px-7">
+
+          <button type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="rounded-xl border border-[#E3D8C5]
+                   px-5 py-3 text-sm">
+            Cancelar
+          </button>
+
+          <button type="submit"
+            [disabled]="guardando || formMaterial.invalid"
+            class="rounded-xl bg-[#3B2A1E]
+                   px-6 py-3 text-sm font-medium text-white
+                   hover:bg-[#654A38] disabled:opacity-40">
+            {{ guardando ? 'Guardando...' : 'Registrar insumo' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- MODAL DETALLE -->
+  <div *ngIf="modalActivo === 'detalle' && materialSeleccionado"
+    class="fixed inset-0 z-50 flex items-center
+           justify-center bg-[#3B2A1E]/55 p-4"
+    (click)="cerrarModal()">
+
+    <section role="dialog" aria-modal="true"
+      aria-labelledby="titulo-detalle-material"
+      class="w-full max-w-lg rounded-2xl
+             bg-white p-6 shadow-2xl sm:p-7"
+      (click)="$event.stopPropagation()">
+
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-widest
+                    text-[#B9876D]">
+            Ficha del insumo
+          </p>
+          <h2 id="titulo-detalle-material"
+            class="mt-2 font-serif text-2xl text-[#3B2A1E]">
+            {{ materialSeleccionado.nombre }}
+          </h2>
+        </div>
+
+        <button type="button"
+          (click)="cerrarModal()"
+          aria-label="Cerrar"
+          class="text-2xl text-[#806D5E]">
+          ×
+        </button>
+      </div>
+
+      <dl class="mt-6 divide-y divide-[#EEE6DC] text-sm">
+        <div class="flex justify-between gap-4 py-3">
+          <dt class="text-[#806D5E]">Categoría</dt>
+          <dd class="font-medium">
+            {{ materialSeleccionado.categoria }}
+          </dd>
+        </div>
+
+        <div class="flex justify-between gap-4 py-3">
+          <dt class="text-[#806D5E]">Existencia actual</dt>
+          <dd class="font-semibold text-[#3B2A1E]">
+            {{ materialSeleccionado.existencia | number:'1.0-3' }}
+            {{ materialSeleccionado.unidad_base }}
+          </dd>
+        </div>
+
+        <div class="flex justify-between gap-4 py-3">
+          <dt class="text-[#806D5E]">Stock mínimo</dt>
+          <dd>
+            {{ materialSeleccionado.stock_minimo | number:'1.0-3' }}
+            {{ materialSeleccionado.unidad_base }}
+          </dd>
+        </div>
+
+        <div class="flex justify-between gap-4 py-3">
+          <dt class="text-[#806D5E]">Estado</dt>
+          <dd [ngClass]="estaAgotado(materialSeleccionado)
+                ? 'text-red-700'
+                : estaBajoMinimo(materialSeleccionado)
+                  ? 'text-amber-700'
+                  : 'text-[#61754F]'">
+            {{ estaAgotado(materialSeleccionado)
+              ? 'Agotado'
+              : estaBajoMinimo(materialSeleccionado)
+                ? 'Bajo mínimo'
+                : 'Disponible' }}
+          </dd>
+        </div>
+      </dl>
+
+      <div class="mt-5 rounded-xl bg-[#F9F8F3]
+                  p-4 text-sm text-[#806D5E]">
+        Las existencias se actualizan mediante las
+        recepciones de compra y los movimientos de
+        producción registrados en LUMÉ.
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <button type="button"
+          (click)="cerrarModal()"
+          class="rounded-xl bg-[#3B2A1E]
+                 px-6 py-3 text-sm text-white">
+          Cerrar
+        </button>
+      </div>
+    </section>
+  </div>
+
+</div>

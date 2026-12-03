@@ -1,0 +1,299 @@
+
+<div class="min-h-screen bg-[#F9F8F3]">
+
+  <!-- ENCABEZADO -->
+  <header
+    class="border-b border-[#E3D8C5] bg-white">
+
+    <div
+      class="mx-auto flex max-w-6xl
+             items-center justify-between
+             px-6 py-5">
+
+      <a
+        routerLink="/tienda"
+        class="font-serif text-3xl tracking-widest
+               text-[#3B2A1E]">
+        LUMÉ
+      </a>
+
+      <a
+        routerLink="/tienda"
+        class="text-sm text-[#6B5D4D]
+               hover:text-[#3B2A1E]">
+        Volver a la tienda
+      </a>
+
+    </div>
+
+  </header>
+
+  <main
+    class="mx-auto max-w-5xl px-5 py-12">
+
+    <!-- TÍTULO -->
+    <div class="mb-10 text-center">
+
+      <p
+        class="text-xs font-semibold uppercase
+               tracking-[0.3em] text-[#B08469]">
+        MI CUENTA
+      </p>
+
+      <h1
+        class="mt-3 font-serif text-4xl
+               text-[#3B2A1E]">
+        Mis pedidos
+      </h1>
+
+      <p
+        class="mt-3 text-sm text-[#806B59]">
+        Consulta el historial y el estado
+        de tus compras en LUMÉ.
+      </p>
+
+    </div>
+
+    <!-- CARGANDO -->
+    <div
+      *ngIf="cargando"
+      class="py-16 text-center text-[#806B59]">
+
+      Cargando tus pedidos...
+
+    </div>
+
+    <!-- ERROR -->
+    <div
+      *ngIf="error"
+      role="alert"
+      class="rounded-xl bg-red-50 p-5
+             text-center text-red-700">
+
+      <p>{{ error }}</p>
+
+      <button
+        type="button"
+        (click)="cargarPedidos()"
+        class="mt-4 font-semibold underline">
+        Reintentar
+      </button>
+
+    </div>
+
+    <!-- SIN PEDIDOS -->
+    <div
+      *ngIf="
+        !cargando &&
+        !error &&
+        pedidos.length === 0
+      "
+      class="rounded-2xl border border-[#E3D8C5]
+             bg-white px-6 py-16 text-center">
+
+      <div class="mb-5 text-5xl">
+        🕯️
+      </div>
+
+      <h2
+        class="font-serif text-2xl
+               text-[#3B2A1E]">
+        Aún no tienes pedidos
+      </h2>
+
+      <p
+        class="mx-auto mt-3 max-w-md
+               text-sm leading-relaxed
+               text-[#806B59]">
+        Descubre nuestras velas aromáticas
+        artesanales y encuentra tu favorita.
+      </p>
+
+      <a
+        routerLink="/tienda"
+        class="mt-6 inline-block rounded-lg
+               bg-[#DDA583] px-6 py-3
+               font-medium text-[#3B2A1E]">
+
+        Explorar catálogo
+
+      </a>
+
+    </div>
+
+    <!-- LISTA DE PEDIDOS -->
+    <div
+      *ngIf="!cargando && pedidos.length > 0"
+      class="space-y-6">
+
+      <article
+        *ngFor="let pedido of pedidos"
+        class="overflow-hidden rounded-2xl
+               border border-[#E3D8C5]
+               bg-white shadow-sm">
+
+        <!-- INFORMACIÓN GENERAL -->
+        <div
+          class="flex flex-wrap items-start
+                 justify-between gap-4
+                 border-b border-[#E3D8C5]
+                 bg-[#FDFCF9] p-6">
+
+          <div>
+
+            <p
+              class="text-xs uppercase tracking-widest
+                     text-[#B08469]">
+              Número de pedido
+            </p>
+
+            <h2
+              class="mt-2 font-serif text-xl
+                     text-[#3B2A1E]">
+              {{ pedido.numero_pedido }}
+            </h2>
+
+            <p
+              class="mt-2 text-xs text-[#806B59]">
+              {{ pedido.fecha_creacion | date:'dd/MM/yyyy HH:mm' }}
+            </p>
+
+          </div>
+
+          <span
+            class="rounded-full px-4 py-2 text-xs font-medium"
+            [ngClass]="estadoColor(pedido.estado_pedido)">
+
+            {{ pedido.estado_pedido }}
+
+          </span>
+
+        </div>
+
+        <!-- PRODUCTOS -->
+        <div class="space-y-4 p-6">
+
+          <div
+            *ngFor="let detalle of pedido.detalles"
+            class="flex items-start
+                   justify-between gap-4
+                   border-b border-[#F0E9DF]
+                   pb-4 last:border-0">
+
+            <div>
+
+              <h3
+                class="font-medium text-[#3B2A1E]">
+                {{ detalle.producto }}
+              </h3>
+
+              <p
+                class="mt-1 text-sm text-[#806B59]">
+                {{ detalle.presentacion }}
+              </p>
+
+              <p
+                class="mt-1 text-sm text-[#806B59]">
+                Cantidad: {{ detalle.cantidad }}
+              </p>
+
+            </div>
+
+            <p
+              class="whitespace-nowrap font-semibold
+                     text-[#3B2A1E]">
+
+              {{ detalle.subtotal | currency:'MXN' }}
+
+            </p>
+
+          </div>
+
+          <!-- RESUMEN -->
+          <div class="space-y-2 pt-3">
+
+            <div
+              class="flex justify-between
+                     text-sm text-[#806B59]">
+
+              <span>
+                Artículos
+              </span>
+
+              <span>
+                {{ cantidadArticulos(pedido) }}
+              </span>
+
+            </div>
+
+            <div
+              class="flex justify-between
+                     text-sm text-[#806B59]">
+
+              <span>Subtotal</span>
+
+              <span>
+                {{ pedido.subtotal | currency:'MXN' }}
+              </span>
+
+            </div>
+
+            <div
+              class="flex justify-between
+                     text-sm text-[#806B59]">
+
+              <span>Envío</span>
+
+              <span>
+                {{ pedido.costo_envio | currency:'MXN' }}
+              </span>
+
+            </div>
+
+            <div
+              class="flex justify-between
+                     text-sm text-[#806B59]">
+
+              <span>Descuento</span>
+
+              <span>
+                -{{ pedido.descuento | currency:'MXN' }}
+              </span>
+
+            </div>
+
+            <div
+              class="flex justify-between
+                     border-t border-[#E3D8C5]
+                     pt-4 text-lg font-semibold
+                     text-[#3B2A1E]">
+
+              <span>Total</span>
+
+              <span>
+                {{ pedido.total | currency:'MXN' }}
+              </span>
+
+            </div>
+
+          </div>
+
+          <!-- ESTADO DE PAGO -->
+          <div
+            class="mt-4 rounded-lg bg-[#F9F8F3]
+                   p-4 text-sm text-[#6B5D4D]">
+
+            Estado de pago:
+            <strong>{{ pedido.estado_pago }}</strong>
+
+          </div>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </main>
+
+</div>

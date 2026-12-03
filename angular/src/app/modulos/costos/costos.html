@@ -1,0 +1,671 @@
+
+<div class="space-y-6 text-[#3B2A1E]">
+
+  <!-- ENCABEZADO -->
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#B9876D]">
+        LUMÉ · Gestión financiera
+      </p>
+      <h1 class="mt-2 font-serif text-3xl">
+        Costos, precios y gastos
+      </h1>
+      <p class="mt-2 max-w-2xl text-sm text-[#806D5E]">
+        Consulta la rentabilidad de tus velas, registra los
+        gastos del negocio y lleva el control de tus inversiones.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="cargarDatos()"
+      [disabled]="cargando"
+      class="rounded-xl border border-[#E3D8C5] bg-white px-5 py-3 text-sm hover:bg-[#F9F8F3] disabled:opacity-50">
+      {{ cargando ? 'Actualizando...' : 'Actualizar datos' }}
+    </button>
+  </header>
+
+  <!-- INDICADORES -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#806D5E]">
+        Productos costeados
+      </p>
+      <p class="mt-2 font-serif text-3xl">
+        {{ totalProductosCosteados }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        Productos con información de costos
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#806D5E]">
+        Margen promedio estimado
+      </p>
+      <p class="mt-2 font-serif text-3xl text-[#61754F]">
+        {{ margenPromedio | number:'1.1-1' }}%
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        Promedio simple por producto
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#806D5E]">
+        Gastos registrados
+      </p>
+      <p class="mt-2 font-serif text-3xl">
+        {{ totalGastos | currency:'MXN' }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        Total histórico consultado
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-[#E3D8C5] bg-white p-5">
+      <p class="text-sm text-[#806D5E]">
+        Inversiones registradas
+      </p>
+      <p class="mt-2 font-serif text-3xl text-[#B9876D]">
+        {{ totalInversiones | currency:'MXN' }}
+      </p>
+      <p class="mt-2 text-xs text-[#806D5E]">
+        Capital invertido registrado
+      </p>
+    </article>
+  </div>
+
+  <!-- MENSAJES -->
+  <div
+    *ngIf="mensaje"
+    role="status"
+    class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+    {{ mensaje }}
+    <button
+      type="button"
+      (click)="mensaje = ''"
+      class="ml-3 underline">
+      Cerrar
+    </button>
+  </div>
+
+  <div
+    *ngIf="error"
+    role="alert"
+    class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+    {{ error }}
+  </div>
+
+  <!-- ACCIONES PRINCIPALES -->
+  <section class="rounded-2xl border border-[#E3D8C5] bg-white p-5 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="font-serif text-xl">Registrar movimientos</h2>
+        <p class="mt-1 text-sm text-[#806D5E]">
+          Clasifica correctamente los gastos e inversiones de LUMÉ.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button
+          type="button"
+          (click)="abrirGasto()"
+          class="rounded-xl bg-[#3B2A1E] px-5 py-3 text-sm font-medium text-white hover:bg-[#604735]">
+          + Registrar gasto
+        </button>
+
+        <button
+          type="button"
+          (click)="abrirInversion()"
+          class="rounded-xl border border-[#DDA583] bg-[#EDE3D3] px-5 py-3 text-sm font-medium hover:bg-[#E5D4C1]">
+          + Registrar inversión
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PESTAÑAS -->
+  <section class="overflow-hidden rounded-2xl border border-[#E3D8C5] bg-white shadow-sm">
+
+    <div class="border-b border-[#EEE6DC] p-5 sm:p-6">
+      <h2 class="font-serif text-2xl">
+        Registros financieros
+      </h2>
+      <p class="mt-1 text-sm text-[#806D5E]">
+        Revisa el detalle de costos, gastos e inversiones.
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+
+        <button
+          type="button"
+          (click)="cambiarPestana('costos')"
+          [ngClass]="pestana === 'costos'
+            ? 'bg-[#3B2A1E] text-white'
+            : 'bg-[#F9F8F3] text-[#806D5E]'"
+          class="rounded-xl px-5 py-2.5 text-sm font-medium">
+          Costos y precios
+        </button>
+
+        <button
+          type="button"
+          (click)="cambiarPestana('gastos')"
+          [ngClass]="pestana === 'gastos'
+            ? 'bg-[#3B2A1E] text-white'
+            : 'bg-[#F9F8F3] text-[#806D5E]'"
+          class="rounded-xl px-5 py-2.5 text-sm font-medium">
+          Gastos ({{ gastos.length }})
+        </button>
+
+        <button
+          type="button"
+          (click)="cambiarPestana('inversiones')"
+          [ngClass]="pestana === 'inversiones'
+            ? 'bg-[#3B2A1E] text-white'
+            : 'bg-[#F9F8F3] text-[#806D5E]'"
+          class="rounded-xl px-5 py-2.5 text-sm font-medium">
+          Inversiones ({{ inversiones.length }})
+        </button>
+      </div>
+    </div>
+
+    <!-- BÚSQUEDA Y PAGINACIÓN -->
+    <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+      <input
+        type="search"
+        [ngModel]="busqueda"
+        (ngModelChange)="cambiarBusqueda($event)"
+        placeholder="Buscar registros..."
+        aria-label="Buscar registros financieros"
+        class="w-full max-w-md rounded-xl border border-[#E3D8C5] px-4 py-3 text-sm outline-none focus:border-[#B9876D]">
+
+      <select
+        [(ngModel)]="limite"
+        (ngModelChange)="pagina = 1"
+        aria-label="Registros por página"
+        class="rounded-xl border border-[#E3D8C5] bg-white px-4 py-3 text-sm">
+        <option [ngValue]="5">5 por página</option>
+        <option [ngValue]="8">8 por página</option>
+        <option [ngValue]="15">15 por página</option>
+        <option [ngValue]="30">30 por página</option>
+      </select>
+    </div>
+
+    <!-- TABLA COSTOS -->
+    <div *ngIf="pestana === 'costos'" class="overflow-x-auto">
+      <table class="w-full min-w-[1100px] text-left text-sm">
+        <thead class="bg-[#F9F8F3] text-xs uppercase text-[#806D5E]">
+          <tr>
+            <th class="p-4">Producto</th>
+            <th class="p-4 text-right">Materiales</th>
+            <th class="p-4 text-right">Empaque</th>
+            <th class="p-4 text-right">Mano de obra</th>
+            <th class="p-4 text-right">Indirectos</th>
+            <th class="p-4 text-right">Costo total</th>
+            <th class="p-4 text-right">Precio</th>
+            <th class="p-4 text-right">Utilidad</th>
+            <th class="p-4 text-right">Margen</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let c of registrosPaginados"
+            class="border-t border-[#EEE6DC] hover:bg-[#FCFAF7]">
+
+            <td class="p-4 font-medium">
+              {{ c.producto }}
+            </td>
+            <td class="p-4 text-right">
+              {{ numero(c.costo_materiales) | currency:'MXN' }}
+            </td>
+            <td class="p-4 text-right">
+              {{ numero(c.costo_empaque) | currency:'MXN' }}
+            </td>
+            <td class="p-4 text-right">
+              {{ numero(c.mano_obra) | currency:'MXN' }}
+            </td>
+            <td class="p-4 text-right">
+              {{ numero(c.gastos_indirectos) | currency:'MXN' }}
+            </td>
+            <td class="p-4 text-right font-semibold">
+              {{ numero(c.costo_total) | currency:'MXN' }}
+            </td>
+            <td class="p-4 text-right">
+              {{ numero(c.precio_venta) | currency:'MXN' }}
+            </td>
+            <td
+              class="p-4 text-right font-medium"
+              [ngClass]="numero(c.utilidad_estimada) >= 0
+                ? 'text-[#61754F]' : 'text-red-700'">
+              {{ numero(c.utilidad_estimada) | currency:'MXN' }}
+            </td>
+            <td class="p-4 text-right">
+              <span
+                class="rounded-full px-3 py-1 text-xs"
+                [ngClass]="numero(c.margen_estimado) >= 0
+                  ? 'bg-green-50 text-green-700'
+                  : 'bg-red-50 text-red-700'">
+                {{ numero(c.margen_estimado) | number:'1.1-1' }}%
+              </span>
+            </td>
+          </tr>
+
+          <tr *ngIf="registrosPaginados.length === 0">
+            <td colspan="9" class="p-10 text-center text-[#806D5E]">
+              No hay información de costos disponible.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TABLA GASTOS -->
+    <div *ngIf="pestana === 'gastos'" class="overflow-x-auto">
+      <table class="w-full min-w-[700px] text-left text-sm">
+        <thead class="bg-[#F9F8F3] text-xs uppercase text-[#806D5E]">
+          <tr>
+            <th class="p-4">ID</th>
+            <th class="p-4">Concepto</th>
+            <th class="p-4">Categoría</th>
+            <th class="p-4">Fecha</th>
+            <th class="p-4">Responsable</th>
+            <th class="p-4 text-right">Monto</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let g of registrosPaginados"
+            class="border-t border-[#EEE6DC] hover:bg-[#FCFAF7]">
+            <td class="p-4">#{{ g.idgasto ?? g.id }}</td>
+            <td class="p-4 font-medium">
+              {{ g.concepto || g.descripcion }}
+            </td>
+            <td class="p-4">
+              {{ g.categoria || g.rubro }}
+            </td>
+            <td class="p-4">
+              {{ g.fecha || g.fecha_gasto }}
+            </td>
+            <td class="p-4">
+              {{ g.usuario_id ?? '—' }}
+            </td>
+            <td class="p-4 text-right font-semibold">
+              {{ numero(g.monto) | currency:'MXN' }}
+            </td>
+          </tr>
+
+          <tr *ngIf="registrosPaginados.length === 0">
+            <td colspan="6" class="p-10 text-center text-[#806D5E]">
+              No se encontraron gastos operativos.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TABLA INVERSIONES -->
+    <div *ngIf="pestana === 'inversiones'" class="overflow-x-auto">
+      <table class="w-full min-w-[650px] text-left text-sm">
+        <thead class="bg-[#F9F8F3] text-xs uppercase text-[#806D5E]">
+          <tr>
+            <th class="p-4">ID</th>
+            <th class="p-4">Concepto</th>
+            <th class="p-4">Categoría</th>
+            <th class="p-4">Fecha</th>
+            <th class="p-4 text-right">Monto</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let i of registrosPaginados"
+            class="border-t border-[#EEE6DC] hover:bg-[#FCFAF7]">
+            <td class="p-4">#{{ i.idinversion ?? i.id }}</td>
+            <td class="p-4">
+              <p class="font-medium">{{ i.concepto }}</p>
+              <p
+                *ngIf="i.descripcion"
+                class="mt-1 text-xs text-[#806D5E]">
+                {{ i.descripcion }}
+              </p>
+            </td>
+            <td class="p-4">
+              {{ i.categoria || 'Sin clasificar' }}
+            </td>
+            <td class="p-4">{{ i.fecha }}</td>
+            <td class="p-4 text-right font-semibold">
+              {{ numero(i.monto) | currency:'MXN' }}
+            </td>
+          </tr>
+
+          <tr *ngIf="registrosPaginados.length === 0">
+            <td colspan="5" class="p-10 text-center text-[#806D5E]">
+              Todavía no se han registrado inversiones.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CONTROLES DE PÁGINA -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEE6DC] p-5">
+      <p class="text-xs text-[#806D5E]">
+        Mostrando {{ inicio }}–{{ fin }}
+        de {{ registrosFiltrados.length }} registros
+      </p>
+
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="anterior()"
+          [disabled]="paginaActual === 1"
+          class="rounded-lg border border-[#E3D8C5] px-4 py-2 text-sm disabled:opacity-40">
+          Anterior
+        </button>
+
+        <span class="text-sm">
+          {{ paginaActual }} / {{ totalPaginas }}
+        </span>
+
+        <button
+          type="button"
+          (click)="siguiente()"
+          [disabled]="paginaActual >= totalPaginas"
+          class="rounded-lg border border-[#E3D8C5] px-4 py-2 text-sm disabled:opacity-40">
+          Siguiente
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL REGISTRAR GASTO -->
+  <div
+    *ngIf="modal === 'gasto'"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-3 backdrop-blur-sm"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-gasto"
+      (click)="$event.stopPropagation()"
+      class="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-[#FFFCF8] shadow-2xl">
+
+      <header class="flex items-center justify-between border-b border-[#E9DFD3] p-5">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Gastos operativos
+          </p>
+          <h2 id="titulo-gasto" class="mt-2 font-serif text-2xl">
+            Registrar gasto
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar modal"
+          class="text-2xl text-[#765B49]">
+          ×
+        </button>
+      </header>
+
+      <form
+        #formGasto="ngForm"
+        (ngSubmit)="guardarGasto()"
+        class="min-h-0 space-y-5 overflow-y-auto p-5 sm:p-6">
+
+        <p class="text-sm text-[#806D5E]">
+          Registra un gasto real de funcionamiento, como
+          publicidad, servicios, transporte o mantenimiento.
+        </p>
+
+        <div
+          *ngIf="errorModal"
+          role="alert"
+          class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {{ errorModal }}
+        </div>
+
+        <label class="block text-sm">
+          Categoría del gasto *
+          <select
+            name="rubro"
+            required
+            [(ngModel)]="nuevoGasto.rubro"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+            <option
+              *ngFor="let categoria of categoriasGasto"
+              [value]="categoria">
+              {{ categoria }}
+            </option>
+          </select>
+        </label>
+
+        <label class="block text-sm">
+          Concepto o descripción *
+          <textarea
+            name="descripcion"
+            required
+            rows="3"
+            [(ngModel)]="nuevoGasto.descripcion"
+            placeholder="Ej. Campaña de publicidad en Instagram"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </textarea>
+        </label>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block text-sm">
+            Fecha del gasto *
+            <input
+              name="fecha_gasto"
+              type="date"
+              required
+              [(ngModel)]="nuevoGasto.fecha_gasto"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </label>
+
+          <label class="block text-sm">
+            Monto (MXN) *
+            <input
+              name="monto"
+              type="number"
+              min="0.01"
+              step="0.01"
+              required
+              [(ngModel)]="nuevoGasto.monto"
+              placeholder="0.00"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </label>
+        </div>
+
+        <label class="block text-sm">
+          ID del usuario responsable *
+          <input
+            name="usuario_id"
+            type="number"
+            min="1"
+            step="1"
+            required
+            [(ngModel)]="nuevoGasto.usuario_id"
+            placeholder="Ej. 1"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          <span class="mt-1 block text-xs text-[#806D5E]">
+            Introduce el ID de un usuario existente.
+          </span>
+        </label>
+
+        <div class="rounded-xl bg-[#F4EEE6] p-4 text-xs text-[#806D5E]">
+          Los gastos operativos se registran por separado
+          de las inversiones y de las compras de materias primas.
+        </div>
+
+        <div class="flex justify-end gap-3 border-t border-[#E9DFD3] pt-5">
+          <button
+            type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando || formGasto.invalid"
+            class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm text-white disabled:opacity-40">
+            {{ guardando ? 'Guardando...' : 'Registrar gasto' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- MODAL REGISTRAR INVERSIÓN -->
+  <div
+    *ngIf="modal === 'inversion'"
+    class="fixed inset-0 z-[110] flex items-center justify-center bg-[#241A13]/60 p-3 backdrop-blur-sm"
+    (click)="cerrarModal()">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-inversion"
+      (click)="$event.stopPropagation()"
+      class="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-[#FFFCF8] shadow-2xl">
+
+      <header class="flex items-center justify-between border-b border-[#E9DFD3] p-5">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#B9876D]">
+            LUMÉ · Capital e inversiones
+          </p>
+          <h2 id="titulo-inversion" class="mt-2 font-serif text-2xl">
+            Registrar inversión
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar modal"
+          class="text-2xl text-[#765B49]">
+          ×
+        </button>
+      </header>
+
+      <form
+        #formInversion="ngForm"
+        (ngSubmit)="guardarInversion()"
+        class="min-h-0 space-y-5 overflow-y-auto p-5 sm:p-6">
+
+        <p class="text-sm text-[#806D5E]">
+          Registra recursos destinados a iniciar, equipar
+          o ampliar la capacidad del negocio.
+        </p>
+
+        <div
+          *ngIf="errorModal"
+          role="alert"
+          class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {{ errorModal }}
+        </div>
+
+        <label class="block text-sm">
+          Concepto de la inversión *
+          <input
+            name="concepto"
+            required
+            [(ngModel)]="nuevaInversion.concepto"
+            placeholder="Ej. Compra de fundidora de cera"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+        </label>
+
+        <label class="block text-sm">
+          Categoría *
+          <select
+            name="categoria"
+            required
+            [(ngModel)]="nuevaInversion.categoria"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] bg-white p-3">
+            <option
+              *ngFor="let categoria of categoriasInversion"
+              [value]="categoria">
+              {{ categoria }}
+            </option>
+          </select>
+        </label>
+
+        <label class="block text-sm">
+          Descripción adicional
+          <textarea
+            name="descripcion"
+            rows="3"
+            [(ngModel)]="nuevaInversion.descripcion"
+            placeholder="Ej. Equipo utilizado para aumentar la producción de velas"
+            class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </textarea>
+        </label>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block text-sm">
+            Fecha de la inversión *
+            <input
+              name="fecha"
+              type="date"
+              required
+              [(ngModel)]="nuevaInversion.fecha"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </label>
+
+          <label class="block text-sm">
+            Monto invertido (MXN) *
+            <input
+              name="monto"
+              type="number"
+              min="0.01"
+              step="0.01"
+              required
+              [(ngModel)]="nuevaInversion.monto"
+              placeholder="0.00"
+              class="mt-2 w-full rounded-xl border border-[#E3D8C5] p-3">
+          </label>
+        </div>
+
+        <div class="rounded-xl bg-[#F4EEE6] p-4">
+          <p class="text-sm font-medium">
+            ¿Qué se considera una inversión?
+          </p>
+          <p class="mt-2 text-xs leading-relaxed text-[#806D5E]">
+            Por ejemplo, una fundidora de cera, básculas,
+            mobiliario del taller o equipo de trabajo.
+            No registres nuevamente aquí las compras de
+            insumos que ya administras en Compras.
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-3 border-t border-[#E9DFD3] pt-5">
+          <button
+            type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="rounded-xl border border-[#E3D8C5] px-5 py-3 text-sm">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando || formInversion.invalid"
+            class="rounded-xl bg-[#3B2A1E] px-6 py-3 text-sm text-white disabled:opacity-40">
+            {{ guardando ? 'Guardando...' : 'Registrar inversión' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+</div>

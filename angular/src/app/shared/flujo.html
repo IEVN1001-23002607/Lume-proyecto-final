@@ -1,0 +1,667 @@
+
+<section class="space-y-6">
+
+  <!-- ENCABEZADO -->
+  <header>
+    <h1 class="lume-title">{{ titulo }}</h1>
+    <p class="lume-muted mt-1">{{ descripcion }}</p>
+  </header>
+
+  <!-- MENSAJES -->
+  <p
+    *ngIf="error"
+    role="alert"
+    class="lume-error rounded-xl p-3"
+  >
+    {{ error }}
+  </p>
+
+  <p
+    *ngIf="mensaje"
+    role="status"
+    class="lume-success rounded-xl p-3"
+  >
+    {{ mensaje }}
+  </p>
+
+  <div class="grid gap-6 xl:grid-cols-5">
+
+    <!-- ====================================== -->
+    <!-- TABLA DE REGISTROS -->
+    <!-- ====================================== -->
+
+    <section
+      class="lume-card min-w-0 p-5 xl:col-span-3"
+    >
+
+      <div
+        class="mb-5 flex flex-wrap items-center
+               justify-between gap-3"
+      >
+        <div>
+          <h2 class="lume-subtitle">
+            Registros y seguimiento
+          </h2>
+
+          <p class="lume-muted mt-1 text-xs">
+            Consulta los registros guardados.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="lume-outline"
+          (click)="cargarTodos()"
+          [disabled]="cargando"
+        >
+          {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+        </button>
+      </div>
+
+      <!-- PESTAÑAS -->
+      <div class="mb-4 flex flex-wrap gap-2">
+
+        <button
+          *ngFor="let consulta of consultas; let i = index"
+          type="button"
+          (click)="cambiarConsulta(i)"
+          class="rounded-xl border px-4 py-2
+                 text-sm transition"
+          [ngClass]="
+            seleccionado === i
+              ? 'border-[#38271F] bg-[#38271F] text-white'
+              : 'border-[#DED5CA] bg-white text-[#38271F] hover:bg-[#F7F3ED]'
+          "
+        >
+          {{ consulta.label }}
+        </button>
+
+      </div>
+
+      <!-- BUSCADOR -->
+      <input
+        class="lume-input mb-4 w-full"
+        placeholder="Buscar por nombre, estado o folio..."
+        [(ngModel)]="buscar"
+        aria-label="Buscar registros"
+      />
+
+      <!-- ====================================== -->
+      <!-- CONFIGURACIÓN DE PAGINACIÓN -->
+      <!-- ====================================== -->
+
+      <div
+        class="mb-4 flex flex-wrap items-center
+               justify-between gap-3"
+      >
+
+        <div class="flex items-center gap-3">
+
+          <label
+            for="registros-pagina"
+            class="text-sm text-[#765B49]"
+          >
+            Mostrar
+          </label>
+
+          <select
+            id="registros-pagina"
+            class="rounded-lg border border-[#DED5CA]
+                   bg-white px-3 py-2 text-sm
+                   text-[#38271F] outline-none
+                   focus:border-[#B9876D]"
+            [ngModel]="registrosPorPagina"
+            (ngModelChange)="cambiarRegistrosPorPagina(+$event)"
+          >
+            <option
+              *ngFor="let cantidad of opcionesPaginacion"
+              [ngValue]="cantidad"
+            >
+              {{ cantidad }}
+            </option>
+          </select>
+
+          <span class="text-sm text-[#765B49]">
+            registros por página
+          </span>
+
+        </div>
+
+        <span class="text-xs text-[#806D5E]">
+          {{ totalRegistros }} registros encontrados
+        </span>
+
+      </div>
+
+      <!-- ====================================== -->
+      <!-- TABLA -->
+      <!-- ====================================== -->
+
+      <div
+        class="overflow-x-auto"
+        *ngIf="consultas[seleccionado] as c"
+      >
+
+        <table class="lume-table w-full">
+
+          <thead>
+            <tr>
+              <th *ngFor="let col of c.columns">
+                {{ col.label }}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let fila of filasPaginadas">
+              <td *ngFor="let col of c.columns">
+                {{ fila[col.key] ?? '—' }}
+              </td>
+            </tr>
+
+            <tr *ngIf="filasPaginadas.length === 0">
+              <td
+                [attr.colspan]="c.columns.length"
+                class="py-8 text-center text-stone-500"
+              >
+                {{
+                  cargando
+                    ? 'Cargando registros...'
+                    : 'No hay registros para mostrar.'
+                }}
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- ====================================== -->
+      <!-- NAVEGACIÓN ENTRE PÁGINAS -->
+      <!-- ====================================== -->
+
+      <div
+        *ngIf="totalRegistros > 0"
+        class="mt-5 flex flex-wrap items-center
+               justify-between gap-4
+               border-t border-[#E7DED3] pt-4"
+      >
+
+        <p class="text-sm text-[#765B49]">
+          Mostrando
+          <strong>{{ inicioRegistro }}</strong>
+          –
+          <strong>{{ finRegistro }}</strong>
+          de
+          <strong>{{ totalRegistros }}</strong>
+          registros
+        </p>
+
+        <div class="flex flex-wrap items-center gap-2">
+
+          <button
+            type="button"
+            class="lume-outline"
+            (click)="paginaAnterior()"
+            [disabled]="paginaVisible === 1"
+          >
+            Anterior
+          </button>
+
+          <span
+            class="px-3 text-sm font-medium
+                   text-[#38271F]"
+          >
+            Página {{ paginaVisible }}
+            de {{ totalPaginas }}
+          </span>
+
+          <button
+            type="button"
+            class="lume-outline"
+            (click)="paginaSiguiente()"
+            [disabled]="paginaVisible >= totalPaginas"
+          >
+            Siguiente
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- FORMULARIO -->
+    <!-- ====================================== -->
+
+    <section
+      *ngIf="operaciones.length"
+      class="lume-card min-w-0 p-5 xl:col-span-2"
+    >
+
+      <h2 class="lume-subtitle mb-4">
+        Registrar operación
+      </h2>
+
+      <!-- SELECCIONAR OPERACIÓN -->
+      <label
+        for="operacion"
+        class="mb-2 block text-sm font-medium"
+      >
+        ¿Qué deseas hacer?
+      </label>
+
+      <select
+        id="operacion"
+        class="lume-input mb-5 w-full bg-white text-[#38271F]"
+        [ngModel]="operacion"
+        (ngModelChange)="elegirOperacion(+$event)"
+      >
+
+        <option
+          *ngFor="let op of operaciones; let i = index"
+          [ngValue]="i"
+        >
+          {{ op.label }}
+        </option>
+
+      </select>
+
+      <ng-container *ngIf="actual as op">
+
+        <p
+          *ngIf="op.description"
+          class="lume-muted mb-5 text-sm"
+        >
+          {{ op.description }}
+        </p>
+
+        <form
+          (ngSubmit)="enviar()"
+          class="space-y-4"
+        >
+
+          <!-- CAMPOS PRINCIPALES -->
+          <div
+            *ngFor="let c of op.fields"
+            class="space-y-1"
+          >
+
+            <label
+              class="block text-sm font-medium"
+              [attr.for]="'campo-' + c.key"
+            >
+              {{ c.label }}
+
+              <span
+                *ngIf="c.required"
+                class="text-red-600"
+              >
+                *
+              </span>
+            </label>
+
+            <!-- SELECTOR -->
+            <select
+              *ngIf="c.type === 'select'"
+              class="lume-input w-full bg-white text-[#38271F]"
+              [id]="'campo-' + c.key"
+              [name]="c.key"
+              [required]="c.required || false"
+              [(ngModel)]="formulario[c.key]"
+              (ngModelChange)="cargarDependientes(c.key)"
+            >
+
+              <option
+                [ngValue]="undefined"
+                disabled
+              >
+                Selecciona una opción...
+              </option>
+
+              <!-- OPCIONES FIJAS -->
+              <ng-container
+                *ngIf="c.values?.length; else opcionesApi"
+              >
+                <option
+                  *ngFor="let valor of c.values"
+                  [ngValue]="valor"
+                >
+                  {{ valor }}
+                </option>
+              </ng-container>
+
+              <!-- OPCIONES FLASK -->
+              <ng-template #opcionesApi>
+                <option
+                  *ngFor="let opcion of opcionesDe(c)"
+                  [ngValue]="idOpcion(c, opcion)"
+                >
+                  {{ nombreOpcion(c, opcion) }}
+                </option>
+              </ng-template>
+
+            </select>
+
+            <!-- TEXTAREA -->
+            <textarea
+              *ngIf="c.type === 'textarea'"
+              class="lume-input w-full"
+              [id]="'campo-' + c.key"
+              [name]="c.key"
+              [required]="c.required || false"
+              [(ngModel)]="formulario[c.key]"
+              rows="3"
+            ></textarea>
+
+            <!-- INPUT -->
+            <input
+              *ngIf="c.type !== 'select' && c.type !== 'textarea'"
+              class="lume-input w-full"
+              [id]="'campo-' + c.key"
+              [name]="c.key"
+              [type]="c.type || 'text'"
+              [step]="c.step || 'any'"
+              [required]="c.required || false"
+              [(ngModel)]="formulario[c.key]"
+            />
+
+            <small
+              *ngIf="c.hint"
+              class="lume-muted"
+            >
+              {{ c.hint }}
+            </small>
+
+          </div>
+
+          <!-- ====================================== -->
+          <!-- MATERIALES / RENGLONES -->
+          <!-- ====================================== -->
+
+          <div
+            *ngIf="op.lines as bloque"
+            class="space-y-4 border-t
+                   border-[#DED5CA] pt-5"
+          >
+
+            <div
+              class="flex items-center
+                     justify-between gap-2"
+            >
+
+              <h3 class="font-semibold text-[#38271F]">
+                {{ bloque.label }}
+              </h3>
+
+              <span
+                class="rounded-full bg-[#F2EAE0]
+                       px-3 py-1 text-xs
+                       text-[#765B49]"
+              >
+                {{ lineas.length }} renglón(es)
+              </span>
+
+            </div>
+
+            <!-- RENGLONES -->
+            <div
+              *ngFor="let linea of lineas; let j = index"
+              class="space-y-3 rounded-xl
+                     border border-[#E7DED3]
+                     bg-[#FAF8F4] p-4"
+            >
+
+              <div
+                class="flex items-center justify-between"
+              >
+
+                <h4
+                  class="text-sm font-semibold text-[#38271F]"
+                >
+                  Renglón {{ j + 1 }}
+                </h4>
+
+                <button
+                  type="button"
+                  class="text-xs font-medium
+                         text-red-700 hover:underline"
+                  (click)="quitarLinea(j)"
+                  [disabled]="lineas.length === 1"
+                >
+                  Quitar
+                </button>
+
+              </div>
+
+              <!-- CAMPOS DEL RENGLÓN -->
+              <div
+                *ngFor="let c of bloque.fields"
+                class="space-y-1"
+              >
+
+                <label
+                  class="block text-sm font-medium"
+                  [attr.for]="'linea-' + j + '-' + c.key"
+                >
+                  {{ c.label }}
+
+                  <span
+                    *ngIf="c.required"
+                    class="text-red-600"
+                  >
+                    *
+                  </span>
+                </label>
+
+                <!-- SELECT -->
+                <select
+                  *ngIf="c.type === 'select'"
+                  class="lume-input w-full bg-white text-[#38271F]"
+                  [id]="'linea-' + j + '-' + c.key"
+                  [name]="c.key + j"
+                  [required]="c.required || false"
+                  [(ngModel)]="linea[c.key]"
+                >
+
+                  <option
+                    [ngValue]="undefined"
+                    disabled
+                  >
+                    Selecciona una opción...
+                  </option>
+
+                  <!-- OPCIONES FIJAS -->
+                  <ng-container
+                    *ngIf="c.values?.length; else opcionesLineaApi"
+                  >
+                    <option
+                      *ngFor="let valor of c.values"
+                      [ngValue]="valor"
+                    >
+                      {{ valor }}
+                    </option>
+                  </ng-container>
+
+                  <!-- OPCIONES FLASK -->
+                  <ng-template #opcionesLineaApi>
+                    <option
+                      *ngFor="let opcion of opcionesDe(c)"
+                      [ngValue]="idOpcion(c, opcion)"
+                    >
+                      {{ nombreOpcion(c, opcion) }}
+                    </option>
+                  </ng-template>
+
+                </select>
+
+                <!-- TEXTAREA -->
+                <textarea
+                  *ngIf="c.type === 'textarea'"
+                  class="lume-input w-full"
+                  [id]="'linea-' + j + '-' + c.key"
+                  [name]="c.key + j"
+                  [required]="c.required || false"
+                  [(ngModel)]="linea[c.key]"
+                  rows="2"
+                ></textarea>
+
+                <!-- INPUT -->
+                <input
+                  *ngIf="c.type !== 'select' && c.type !== 'textarea'"
+                  class="lume-input w-full"
+                  [id]="'linea-' + j + '-' + c.key"
+                  [name]="c.key + j"
+                  [type]="c.type || 'text'"
+                  [step]="c.step || 'any'"
+                  [required]="c.required || false"
+                  [(ngModel)]="linea[c.key]"
+                />
+
+                <small
+                  *ngIf="c.hint"
+                  class="lume-muted"
+                >
+                  {{ c.hint }}
+                </small>
+
+              </div>
+
+              <!-- SUBTOTAL -->
+              <div
+                *ngIf="esNuevaCompra"
+                class="flex items-center justify-between
+                       border-t border-[#E7DED3] pt-3"
+              >
+
+                <span class="text-sm text-[#765B49]">
+                  Subtotal del material
+                </span>
+
+                <span class="font-semibold text-[#38271F]">
+                  {{
+                    subtotalLinea(linea)
+                      | currency:'MXN':'symbol':'1.2-2'
+                  }}
+                </span>
+
+              </div>
+
+            </div>
+
+            <!-- AGREGAR RENGLÓN -->
+            <button
+              type="button"
+              class="lume-outline w-full"
+              (click)="agregarLinea()"
+            >
+              + Agregar renglón
+            </button>
+
+          </div>
+
+          <!-- ====================================== -->
+          <!-- RESUMEN DE COMPRA -->
+          <!-- ====================================== -->
+
+          <div
+            *ngIf="esNuevaCompra"
+            class="space-y-3 rounded-xl border
+                   border-[#E5D8C9]
+                   bg-[#F7F3ED] p-4"
+          >
+
+            <h3 class="font-semibold text-[#38271F]">
+              Resumen de compra
+            </h3>
+
+            <div class="flex justify-between text-sm">
+              <span>Subtotal</span>
+
+              <span>
+                {{
+                  subtotalCompra
+                    | currency:'MXN':'symbol':'1.2-2'
+                }}
+              </span>
+            </div>
+
+            <div class="flex justify-between text-sm">
+              <span>Costo de envío</span>
+
+              <span>
+                {{
+                  numero(formulario['costo_envio'])
+                    | currency:'MXN':'symbol':'1.2-2'
+                }}
+              </span>
+            </div>
+
+            <div
+              class="flex justify-between border-t
+                     border-[#DED5CA] pt-3"
+            >
+
+              <span class="font-semibold text-[#38271F]">
+                Total estimado
+              </span>
+
+              <span
+                class="text-lg font-bold text-[#38271F]"
+              >
+                {{
+                  totalCompra
+                    | currency:'MXN':'symbol':'1.2-2'
+                }}
+              </span>
+
+            </div>
+
+          </div>
+
+          <!-- GUARDAR -->
+          <button
+            class="lume-btn w-full"
+            type="submit"
+            [disabled]="guardando"
+          >
+            {{
+              guardando
+                ? 'Guardando...'
+                : op.label
+            }}
+          </button>
+
+        </form>
+
+      </ng-container>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- SOLO CONSULTA -->
+    <!-- ====================================== -->
+
+    <section
+      *ngIf="!operaciones.length"
+      class="lume-card p-5 xl:col-span-2"
+    >
+
+      <h2 class="lume-subtitle">
+        Consulta automática
+      </h2>
+
+      <p class="lume-muted mt-3">
+        Estos datos se generan desde otros módulos.
+        No se modifican manualmente.
+      </p>
+
+    </section>
+
+  </div>
+
+</section>

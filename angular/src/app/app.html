@@ -1,0 +1,889 @@
+
+<div class="min-h-screen bg-lume-fondo text-lume-cafe">
+
+  <!-- =====================================
+       ICONOS REUTILIZABLES
+  ====================================== -->
+
+  <ng-template #iconoMenu let-icono>
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="h-5 w-5 shrink-0"
+      aria-hidden="true">
+
+      <g [ngSwitch]="icono">
+
+        <!-- INICIO -->
+
+        <g *ngSwitchCase="'inicio'">
+
+          <path d="m3 10 9-7 9 7"/>
+          <path d="M5 9v12h14V9"/>
+          <path d="M9 21v-8h6v8"/>
+
+        </g>
+
+        <!-- DASHBOARD -->
+
+        <g *ngSwitchCase="'dashboard'">
+
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+
+        </g>
+
+        <!-- PROVEEDORES -->
+
+        <g *ngSwitchCase="'proveedores'">
+
+          <path d="M3 5h12v12H3z"/>
+          <path d="M15 9h4l3 4v4h-7"/>
+          <circle cx="7.5" cy="18" r="2"/>
+          <circle cx="18.5" cy="18" r="2"/>
+
+        </g>
+
+        <!-- COMPRAS -->
+
+        <g *ngSwitchCase="'compras'">
+
+          <path d="M4 7h16l-1 14H5L4 7Z"/>
+          <path d="M8 9V6a4 4 0 0 1 8 0v3"/>
+
+        </g>
+
+        <!-- INVENTARIO DE MATERIA PRIMA -->
+
+        <g *ngSwitchCase="'inventario-mp'">
+
+          <rect x="3" y="3" width="8" height="8" rx="1"/>
+          <rect x="13" y="3" width="8" height="8" rx="1"/>
+          <rect x="3" y="13" width="8" height="8" rx="1"/>
+          <rect x="13" y="13" width="8" height="8" rx="1"/>
+          <path d="M7 3v3m10-3v3M7 13v3m10-3v3"/>
+
+        </g>
+
+        <!-- PRODUCTOS Y RECETAS -->
+
+        <g *ngSwitchCase="'productos'">
+
+          <rect x="6" y="9" width="12" height="12" rx="2"/>
+          <path d="M12 9V7"/>
+          <path d="M12 7c-4-2 0-5 0-5s4 3 0 5Z"/>
+          <path d="M9 16h6"/>
+
+        </g>
+
+        <!-- PRODUCCIÓN -->
+
+        <g *ngSwitchCase="'produccion'">
+
+          <path d="M3 21V10l6 3V7l6 3V3h6v18H3Z"/>
+          <path d="M7 17h2m3 0h2m3 0h2"/>
+
+        </g>
+
+        <!-- CALIDAD -->
+
+        <g *ngSwitchCase="'calidad'">
+
+          <rect x="5" y="5" width="14" height="16" rx="2"/>
+          <rect x="9" y="2" width="6" height="5" rx="1"/>
+          <path d="m9 14 2 2 4-5"/>
+
+        </g>
+
+        <!-- INVENTARIO TERMINADO -->
+
+        <g *ngSwitchCase="'inventario-pt'">
+
+          <path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z"/>
+          <path d="m3 8 9 5 9-5"/>
+          <path d="M12 13v8"/>
+          <path d="m7.5 5.5 9 5"/>
+
+        </g>
+
+        <!-- CATÁLOGO -->
+
+        <g *ngSwitchCase="'catalogo'">
+
+          <path d="M4 5h16v16H4z"/>
+          <path d="M8 5V3m8 2V3"/>
+          <path d="M8 10h8m-8 4h8m-8 4h5"/>
+
+        </g>
+
+        <!-- VENTAS Y PEDIDOS -->
+
+        <g *ngSwitchCase="'pedidos'">
+
+          <path d="M3 3h2l3 12h11l2-9H6"/>
+          <circle cx="9" cy="20" r="1"/>
+          <circle cx="18" cy="20" r="1"/>
+
+        </g>
+
+        <!-- CLIENTES -->
+
+        <g *ngSwitchCase="'clientes'">
+
+          <circle cx="9" cy="7" r="3"/>
+          <path d="M3 21v-3a6 6 0 0 1 12 0v3"/>
+          <path d="M16 4a3 3 0 0 1 0 6"/>
+          <path d="M18 14a5 5 0 0 1 3 4v3"/>
+
+        </g>
+
+        <!-- COSTOS Y FINANZAS -->
+
+        <g *ngSwitchCase="'costos'">
+
+          <rect x="3" y="5" width="18" height="15" rx="2"/>
+          <path d="M3 9h18"/>
+          <path d="M16 13h5v4h-5a2 2 0 0 1 0-4Z"/>
+
+        </g>
+
+        <!-- TIENDA -->
+
+        <g *ngSwitchCase="'tienda'">
+
+          <path d="M3 9l2-6h14l2 6"/>
+          <path d="M3 9h18"/>
+          <path d="M3 9v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9"/>
+          <path d="M5 15v6h14v-6"/>
+          <path d="M10 21v-5h4v5"/>
+
+        </g>
+
+        <!-- CERRAR SESIÓN -->
+
+        <g *ngSwitchCase="'salir'">
+
+          <path d="M10 17l5-5-5-5"/>
+          <path d="M15 12H3"/>
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+
+        </g>
+
+        <!-- USUARIO -->
+
+        <g *ngSwitchCase="'usuario'">
+
+          <circle cx="12" cy="7" r="4"/>
+          <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+
+        </g>
+
+        <!-- ICONO PREDETERMINADO -->
+
+        <g *ngSwitchDefault>
+
+          <circle cx="12" cy="12" r="8"/>
+          <path d="M12 8v8m-4-4h8"/>
+
+        </g>
+
+      </g>
+
+    </svg>
+
+  </ng-template>
+
+  <!-- =====================================
+       CONTENEDOR PRINCIPAL
+  ====================================== -->
+
+  <div
+    class="min-h-screen"
+    [class.flex]="esAdministracion">
+
+    <!-- =====================================
+         FONDO OSCURO PARA MÓVILES
+    ====================================== -->
+
+    <div
+      *ngIf="esAdministracion && menuMovilAbierto"
+      (click)="cerrarMenuMovil()"
+      class="fixed inset-0 z-40
+             bg-lume-cafe/50
+             backdrop-blur-sm
+             lg:hidden">
+    </div>
+
+    <!-- =====================================
+         MENÚ LATERAL ADMINISTRATIVO
+    ====================================== -->
+
+    <aside
+      *ngIf="esAdministracion"
+      id="menu-administrativo"
+      [ngClass]="[
+        menuContraido
+          ? 'lg:w-[88px]'
+          : 'lg:w-[270px]',
+
+        menuMovilAbierto
+          ? 'translate-x-0 visible'
+          : '-translate-x-full invisible lg:visible lg:translate-x-0'
+      ]"
+      class="fixed inset-y-0 left-0 z-50
+             flex w-[280px] max-w-[90vw]
+             flex-col
+             border-r border-lume-borde
+             bg-lume-arena
+             text-lume-cafe
+             shadow-xl
+             transition-all duration-300
+             lg:sticky lg:top-0
+             lg:h-screen lg:h-dvh
+             lg:shrink-0 lg:shadow-none">
+
+      <!-- =====================================
+           LOGOTIPO
+      ====================================== -->
+
+      <div
+        [ngClass]="menuContraido && !menuMovilAbierto
+          ? 'lg:px-2'
+          : 'lg:px-5'"
+        class="flex min-h-[96px]
+               shrink-0
+               items-center justify-between
+               gap-2
+               border-b border-lume-input
+               px-5 py-4">
+
+        <!-- LOGOTIPO COMPLETO -->
+
+        <a
+          *ngIf="!menuContraido || menuMovilAbierto"
+          routerLink="/inicio"
+          (click)="cerrarMenuMovil()"
+          class="min-w-0">
+
+          <h1
+            class="font-lume-titulo
+                   text-[28px]
+                   font-medium
+                   tracking-[0.15em]
+                   text-lume-cafe">
+
+            LUMÉ
+
+          </h1>
+
+          <p
+            class="mt-1 text-[10px]
+                   leading-relaxed
+                   text-lume-secundario">
+
+            Gestión de velas artesanales
+
+          </p>
+
+        </a>
+
+        <!-- LOGOTIPO CONTRAÍDO -->
+
+        <a
+          *ngIf="menuContraido && !menuMovilAbierto"
+          routerLink="/inicio"
+          title="Ir al inicio"
+          aria-label="Ir al inicio"
+          class="hidden flex-1
+                 text-center
+                 font-lume-titulo
+                 text-2xl text-lume-cafe
+                 lg:block">
+
+          L
+
+        </a>
+
+        <!-- CERRAR MENÚ MÓVIL -->
+
+        <button
+          type="button"
+          (click)="cerrarMenuMovil()"
+          aria-label="Cerrar menú"
+          class="flex h-9 w-9 shrink-0
+                 items-center justify-center
+                 rounded-lg
+                 text-lume-cafe
+                 transition
+                 hover:bg-lume-borde
+                 lg:hidden">
+
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.6">
+
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6 18 18 6M6 6l12 12"/>
+
+          </svg>
+
+        </button>
+
+        <!-- CONTRAER MENÚ EN ESCRITORIO -->
+
+        <button
+          type="button"
+          (click)="alternarMenu()"
+          [attr.aria-label]="menuContraido
+            ? 'Expandir menú'
+            : 'Contraer menú'"
+          [attr.title]="menuContraido
+            ? 'Expandir menú'
+            : 'Contraer menú'"
+          [attr.aria-expanded]="!menuContraido"
+          class="hidden h-8 w-8 shrink-0
+                 items-center justify-center
+                 rounded-lg
+                 border border-lume-input
+                 text-lume-cafe
+                 transition
+                 hover:bg-lume-durazno
+                 lg:flex">
+
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4
+                   transition-transform
+                   duration-300"
+            [class.rotate-180]="menuContraido"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.8">
+
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="m15 18-6-6 6-6"/>
+
+          </svg>
+
+        </button>
+
+      </div>
+
+      <!-- =====================================
+           NAVEGACIÓN ADMINISTRATIVA
+      ====================================== -->
+
+      <nav
+        aria-label="Navegación administrativa"
+        class="min-h-0 flex-1
+               space-y-5
+               overflow-y-auto
+               overflow-x-hidden
+               overscroll-contain
+               px-3 py-4">
+
+        <!-- GRUPOS DEL MENÚ -->
+
+        <ng-container
+          *ngFor="let grupo of gruposMenu;
+                  let ultimo = last">
+
+          <div class="space-y-1">
+
+            <!-- TÍTULO DEL GRUPO -->
+
+            <p
+              *ngIf="!menuContraido || menuMovilAbierto"
+              class="mb-2 px-3
+                     text-[10px]
+                     font-semibold
+                     uppercase
+                     tracking-[0.15em]
+                     text-lume-secundario">
+
+              {{ grupo.titulo }}
+
+            </p>
+
+            <!-- OPCIONES DEL GRUPO -->
+
+            <a
+              *ngFor="let item of grupo.items"
+              [routerLink]="item.ruta"
+              routerLinkActive="lume-sidebar-active"
+              ariaCurrentWhenActive="page"
+              (click)="cerrarMenuMovil()"
+              [title]="item.nombre"
+              [attr.aria-label]="item.nombre"
+              [ngClass]="menuContraido && !menuMovilAbierto
+                ? 'justify-center'
+                : ''"
+              class="lume-sidebar-link">
+
+              <!-- ICONO -->
+
+              <span
+                aria-hidden="true"
+                class="flex h-6 w-6 shrink-0
+                       items-center
+                       justify-center">
+
+                <ng-container
+                  *ngTemplateOutlet="iconoMenu;
+                    context: {
+                      $implicit: item.icono
+                    }">
+                </ng-container>
+
+              </span>
+
+              <!-- NOMBRE DEL MÓDULO -->
+
+              <span
+                *ngIf="!menuContraido || menuMovilAbierto"
+                class="min-w-0 leading-snug">
+
+                {{ item.nombre }}
+
+              </span>
+
+            </a>
+
+          </div>
+
+          <!-- SEPARADOR DE GRUPOS -->
+
+          <div
+            *ngIf="!ultimo"
+            class="mx-2
+                   border-t
+                   border-lume-input">
+          </div>
+
+        </ng-container>
+
+      </nav>
+
+      <!-- =====================================
+           ACCIONES INFERIORES
+      ====================================== -->
+
+      <div
+        class="shrink-0 space-y-2
+               border-t border-lume-input
+               bg-lume-arena p-3">
+
+        <!-- VER TIENDA -->
+
+        <a
+          routerLink="/tienda"
+          (click)="cerrarMenuMovil()"
+          title="Ver tienda"
+          aria-label="Ver tienda"
+          [ngClass]="menuContraido && !menuMovilAbierto
+            ? 'justify-center'
+            : ''"
+          class="lume-sidebar-link
+                 border border-lume-input
+                 bg-lume-fondo">
+
+          <ng-container
+            *ngTemplateOutlet="iconoMenu;
+              context: {
+                $implicit: 'tienda'
+              }">
+          </ng-container>
+
+          <span
+            *ngIf="!menuContraido || menuMovilAbierto"
+            class="flex-1">
+
+            Ver tienda
+
+          </span>
+
+          <svg
+            *ngIf="!menuContraido || menuMovilAbierto"
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4 text-lume-secundario"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true">
+
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M7 17 17 7M7 7h10v10"/>
+
+          </svg>
+
+        </a>
+
+        <!-- CERRAR SESIÓN -->
+
+        <button
+          type="button"
+          (click)="cerrarSesion()"
+          [disabled]="cerrandoSesion"
+          [attr.aria-busy]="cerrandoSesion"
+          aria-label="Cerrar sesión"
+          title="Cerrar sesión"
+          class="lume-btn
+                 flex w-full
+                 items-center justify-center
+                 gap-2
+                 disabled:cursor-not-allowed
+                 disabled:opacity-50">
+
+          <!-- ICONO -->
+
+          <ng-container *ngIf="!cerrandoSesion">
+
+            <ng-container
+              *ngTemplateOutlet="iconoMenu;
+                context: {
+                  $implicit: 'salir'
+                }">
+            </ng-container>
+
+          </ng-container>
+
+          <!-- INDICADOR DE CARGA -->
+
+          <span
+            *ngIf="cerrandoSesion"
+            class="h-4 w-4 shrink-0
+                   animate-spin
+                   rounded-full
+                   border-2
+                   border-lume-cafe/30
+                   border-t-lume-cafe">
+          </span>
+
+          <!-- TEXTO -->
+
+          <span
+            *ngIf="!menuContraido || menuMovilAbierto">
+
+            {{
+              cerrandoSesion
+                ? 'Cerrando sesión...'
+                : 'Cerrar sesión'
+            }}
+
+          </span>
+
+        </button>
+
+        <!-- ERROR AL CERRAR SESIÓN -->
+
+        <div
+          *ngIf="errorCerrarSesion"
+          role="alert"
+          class="rounded-lg
+                 bg-lume-error-fondo
+                 px-3 py-2
+                 text-center
+                 text-xs
+                 break-words
+                 text-lume-error">
+
+          {{ errorCerrarSesion }}
+
+        </div>
+
+        <!-- PIE DE MARCA -->
+
+        <p
+          *ngIf="!menuContraido || menuMovilAbierto"
+          class="pt-2
+                 text-center
+                 text-[10px]
+                 tracking-wide
+                 text-lume-secundario">
+
+          LUMÉ · Gestión artesanal
+
+        </p>
+
+      </div>
+
+    </aside>
+
+    <!-- =====================================
+         ÁREA PRINCIPAL
+    ====================================== -->
+
+    <div
+      class="min-w-0 bg-lume-fondo"
+      [ngClass]="esAdministracion
+        ? 'flex flex-1 flex-col min-h-screen'
+        : 'w-full min-h-screen'">
+
+      <!-- =====================================
+           ENCABEZADO ADMINISTRATIVO
+      ====================================== -->
+
+      <header
+        *ngIf="esAdministracion"
+        class="sticky top-0 z-30
+               flex min-h-[76px]
+               items-center
+               justify-between
+               gap-4
+               border-b border-lume-borde
+               bg-lume-fondo/95
+               px-4 py-3
+               backdrop-blur-md
+               sm:px-6 xl:px-8">
+
+        <!-- LADO IZQUIERDO -->
+
+        <div
+          class="flex min-w-0
+                 items-center gap-4">
+
+          <!-- ABRIR MENÚ MÓVIL -->
+
+          <button
+            type="button"
+            (click)="abrirMenuMovil()"
+            aria-label="Abrir menú"
+            aria-controls="menu-administrativo"
+            [attr.aria-expanded]="menuMovilAbierto"
+            class="flex h-11 w-11 shrink-0
+                   items-center justify-center
+                   rounded-xl
+                   border border-lume-input
+                   bg-lume-arena
+                   text-lume-cafe
+                   transition
+                   hover:bg-lume-durazno
+                   lg:hidden">
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.8">
+
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4 6h16M4 12h16M4 18h16"/>
+
+            </svg>
+
+          </button>
+
+          <!-- TÍTULO DINÁMICO -->
+
+          <div class="min-w-0">
+
+            <div
+              class="mb-1 flex flex-wrap
+                     items-center gap-2
+                     text-[10px]
+                     font-semibold
+                     uppercase
+                     tracking-[0.15em]
+                     text-lume-secundario">
+
+              <a
+                routerLink="/inicio"
+                class="transition hover:text-lume-cafe">
+
+                LUMÉ
+
+              </a>
+
+              <span> / </span>
+
+              <span>{{ grupoActual }}</span>
+
+            </div>
+
+            <h2
+              class="font-lume-titulo
+                     text-lg
+                     leading-tight
+                     text-lume-cafe
+                     sm:text-2xl">
+
+              {{ moduloActual }}
+
+            </h2>
+
+          </div>
+
+        </div>
+
+        <!-- LADO DERECHO -->
+
+        <div
+          class="flex shrink-0
+                 items-center gap-3">
+
+          <!-- ACCESO RÁPIDO A INICIO -->
+
+          <a
+            *ngIf="rutaActual !== '/inicio'"
+            routerLink="/inicio"
+            title="Centro de operaciones"
+            aria-label="Centro de operaciones"
+            class="hidden h-10 w-10
+                   items-center justify-center
+                   rounded-xl
+                   border border-lume-input
+                   bg-lume-arena
+                   transition
+                   hover:bg-lume-durazno
+                   sm:flex">
+
+            <ng-container
+              *ngTemplateOutlet="iconoMenu;
+                context: {
+                  $implicit: 'inicio'
+                }">
+            </ng-container>
+
+          </a>
+
+          <!-- SEPARADOR -->
+
+          <div
+            class="hidden h-8
+                   border-l border-lume-borde
+                   md:block">
+          </div>
+
+          <!-- IDENTIFICADOR ADMINISTRATIVO -->
+
+          <div class="hidden text-right md:block">
+
+            <p
+              class="text-sm
+                     font-semibold
+                     text-lume-cafe">
+
+              Administración
+
+            </p>
+
+            <p
+              class="mt-1 text-xs
+                     text-lume-secundario">
+
+              Gestión interna
+
+            </p>
+
+          </div>
+
+          <!-- ICONO DE USUARIO -->
+
+          <div
+            class="flex h-10 w-10
+                   items-center justify-center
+                   rounded-full
+                   border border-lume-input
+                   bg-lume-arena
+                   text-lume-cafe">
+
+            <ng-container
+              *ngTemplateOutlet="iconoMenu;
+                context: {
+                  $implicit: 'usuario'
+                }">
+            </ng-container>
+
+          </div>
+
+        </div>
+
+      </header>
+
+      <!-- =====================================
+           CONTENIDO DINÁMICO
+      ====================================== -->
+
+      <main
+        class="min-w-0 flex-1"
+        [ngClass]="esAdministracion
+          ? 'bg-lume-fondo p-4 sm:p-6 xl:p-8'
+          : 'w-full'">
+
+        <div
+          class="w-full min-w-0"
+          [ngClass]="esAdministracion
+            ? 'mx-auto max-w-[1600px]'
+            : ''">
+
+          <!--
+            Aquí se cargan todos los módulos,
+            la tienda, el carrito y el login.
+          -->
+
+          <router-outlet></router-outlet>
+
+        </div>
+
+      </main>
+
+      <!-- =====================================
+           PIE DE PÁGINA ADMINISTRATIVO
+      ====================================== -->
+
+      <footer
+        *ngIf="esAdministracion"
+        class="flex flex-wrap
+               items-center
+               justify-between
+               gap-2
+               border-t border-lume-borde
+               bg-lume-fondo
+               px-4 py-4
+               text-[11px]
+               text-lume-secundario
+               sm:px-6 xl:px-8">
+
+        <span>
+
+          LUMÉ — Velas aromáticas artesanales
+
+        </span>
+
+        <span>
+
+          Sistema de gestión integral
+
+        </span>
+
+      </footer>
+
+    </div>
+
+  </div>
+
+</div>
